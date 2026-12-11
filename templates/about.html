@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}How SkillSwap works{% endblock %}
+{% block content %}
+<section class="app-page">
+  <header class="about-hero"><span class="eyebrow">A COMMUNITY BUILT ON CURIOSITY</span><h1>Everyone has something<br>worth sharing.</h1><p>SkillSwap helps people turn what they know into a chance to learn something new—one conversation at a time.</p><a class="btn btn-primary btn-lg" href="{% if user %}{% url 'discover' %}{% else %}{% url 'register' %}{% endif %}">Join the community <span>→</span></a><div class="about-decoration">✳</div></header>
+  <div class="section-label about-section-label"><div><span class="eyebrow">HOW IT WORKS</span><h2>A simple exchange, built around people.</h2></div></div>
+  <div class="row g-3"><div class="col-md-4"><article class="about-step"><span class="about-step-index">01 / SHARE</span><div class="about-step-icon icon-lavender">↗</div><h3>Put your skills out there</h3><p>List the things you can teach and what you’re hoping to learn. Your profile helps members find a useful match.</p></article></div><div class="col-md-4"><article class="about-step"><span class="about-step-index">02 / CONNECT</span><div class="about-step-icon icon-peach">⌕</div><h3>Find a person to learn with</h3><p>Search by skill, city and experience. Send a clear exchange request and agree on what you’ll share.</p></article></div><div class="col-md-4"><article class="about-step"><span class="about-step-index">03 / GROW</span><div class="about-step-icon icon-green">✦</div><h3>Make time to practice</h3><p>Schedule a session, complete the exchange and leave feedback to help the next learner.</p></article></div></div>
+  <section class="about-values"><div><span class="eyebrow">WHAT WE BELIEVE</span><h2>Learning should feel<br>like a two-way street.</h2></div><p>SkillSwap is designed around practical peer learning. There are no course fees or payment features; members connect directly, coordinate their sessions and help each other grow.</p></section>
+</section>
+{% endblock %}

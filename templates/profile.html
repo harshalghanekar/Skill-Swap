@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ target.full_name|default:target.username }}’s profile{% endblock %}
+{% block content %}
+<section class="app-page profile-page">
+  <div class="profile-cover"><span class="cover-orb cover-orb-one"></span><span class="cover-orb cover-orb-two"></span><span class="cover-caption">SKILLS ARE BETTER WHEN SHARED</span></div>
+  <section class="profile-summary content-card">
+    <div class="profile-avatar-wrap">{% if target.photo %}<img class="profile-photo" src="{{ target.photo }}" alt="{{ target.full_name|default:target.username }}’s profile picture">{% else %}<div class="profile-photo profile-initial" aria-hidden="true">{{ target.username|first|upper }}</div>{% endif %}</div>
+    <div class="profile-summary-info"><span class="eyebrow">{{ target.city|default:'SKILLSWAP MEMBER' }}{% if target.is_demo %} · DEMO PROFILE{% endif %}</span><h1>{{ target.full_name|default:target.username }}</h1><p class="profile-handle">@{{ target.username }}</p>{% if own %}<p class="profile-handle profile-email">{{ target.email }}</p>{% endif %}<p class="profile-bio">{{ target.bio|default:'This member is ready to share and learn.' }}</p><div class="profile-rating">{% if average %}<span>★</span><b>{{ average }}</b><small>average from {{ reviews|length }} reviews</small>{% else %}<span class="rating-muted">☆</span><small>No reviews yet</small>{% endif %}</div></div>
+    <div class="profile-summary-action">{% if own %}<a class="btn btn-outline-primary" href="{% url 'edit_profile' %}">Edit profile <span>↗</span></a>{% elif user and not target.is_demo %}<a class="btn btn-primary" href="{% url 'send_request' target.id %}">Propose an exchange <span>→</span></a>{% endif %}</div>
+    {% if target.is_demo %}<div class="demo-note">Sample profile for exploring SkillSwap. This account is for demonstration only.</div>{% endif %}
+  </section>
+
+  <div class="profile-skills-heading"><div><span class="eyebrow">SKILL PROFILE</span><h2>Skills and interests</h2><p>See what {{ target.full_name|default:target.username }} can teach and wants to learn.</p></div>{% if own %}<div class="profile-skill-actions-top"><a class="btn btn-primary" href="{% url 'add_skill' %}">Add New Skill <span>＋</span></a><a class="btn btn-outline-primary" href="{% url 'skills' %}">Manage skills</a></div>{% endif %}</div>
+
+  {% if not skills %}
+  <div class="empty-state profile-no-skills"><span class="empty-icon" aria-hidden="true">✦</span><h3>No skills listed yet</h3><p>{% if own %}No skills added yet. Click Add New Skill to get started.{% else %}This member has not added any skills yet.{% endif %}</p>{% if own %}<a class="btn btn-primary" href="{% url 'add_skill' %}">Add New Skill <span>＋</span></a>{% endif %}</div>
+  {% else %}
+  <div class="row g-3 profile-skill-sections">
+    <div class="col-lg-6"><section class="content-card profile-skill-section"><div class="section-card-heading"><div><span class="eyebrow">SHARE YOUR KNOWLEDGE</span><h2>Skills I Can Teach</h2></div><span class="count-pill">{{ teach_skills|length }}</span></div>
+      {% if teach_skills %}<div class="profile-skill-grid">{% for skill in teach_skills %}<article class="profile-skill-card"><div class="profile-skill-card-top"><span class="skill-type-badge kind-teach">I CAN TEACH</span>{% if skill.level %}<span class="level-pill">{{ skill.level }}</span>{% endif %}</div><h3>{{ skill.name }}</h3><p class="profile-skill-category">{{ skill.category|default:'General' }}</p><p class="profile-skill-description">{{ skill.description|default:'No description provided yet.' }}</p>{% if own %}<div class="profile-skill-actions"><a href="{% url 'edit_skill' skill.id %}">Edit</a><form method="post" action="{% url 'delete_skill' skill.id %}" onsubmit="return confirm('Remove this skill from your profile?')">{% csrf_token %}<button>Remove</button></form></div>{% endif %}</article>{% endfor %}</div>{% else %}<p class="profile-section-empty">No teaching skills added yet.</p>{% endif %}
+    </section></div>
+    <div class="col-lg-6"><section class="content-card profile-skill-section"><div class="section-card-heading"><div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Skills I Want to Learn</h2></div><span class="count-pill">{{ learn_skills|length }}</span></div>
+      {% if learn_skills %}<div class="profile-skill-grid">{% for skill in learn_skills %}<article class="profile-skill-card"><div class="profile-skill-card-top"><span class="skill-type-badge kind-learn">I WANT TO LEARN</span>{% if skill.level %}<span class="level-pill">{{ skill.level }}</span>{% endif %}</div><h3>{{ skill.name }}</h3><p class="profile-skill-category">{{ skill.category|default:'General' }}</p><p class="profile-skill-description">{{ skill.description|default:'No description provided yet.' }}</p>{% if own %}<div class="profile-skill-actions"><a href="{% url 'edit_skill' skill.id %}">Edit</a><form method="post" action="{% url 'delete_skill' skill.id %}" onsubmit="return confirm('Remove this skill from your profile?')">{% csrf_token %}<button>Remove</button></form></div>{% endif %}</article>{% endfor %}</div>{% else %}<p class="profile-section-empty">No learning interests added yet.</p>{% endif %}
+    </section></div>
+  </div>
+  {% endif %}
+
+  <section class="content-card profile-reviews profile-reviews-section"><div class="section-card-heading"><div><span class="eyebrow">COMMUNITY NOTES</span><h2>Member reviews</h2></div><span class="review-star">★</span></div>{% for review in reviews %}<article class="profile-review"><div class="profile-review-top"><b>{{ review.reviewer_user.username|default:'Member' }}</b><span class="star-rating">★ {{ review.rating }}</span></div><p>{{ review.text }}</p><small>{{ review.created_at|date:'M j, Y' }}</small></article>{% empty %}<div class="schedule-empty"><span class="empty-icon">☆</span><h3>No reviews yet</h3><p>Reviews from completed exchanges will appear here.</p></div>{% endfor %}</section>
+</section>
+{% endblock %}

@@ -1,0 +1,381 @@
+import re
+from datetime import datetime, timezone
+from functools import wraps
+from bson import ObjectId
+from bson.errors import InvalidId
+from pymongo.errors import DuplicateKeyError, PyMongoError
+from django.conf import settings
+from django.contrib import messages
+from django.core.files.images import get_image_dimensions
+from django.http import Http404, HttpResponseForbidden, HttpResponseNotAllowed
+from django.shortcuts import render, redirect
+from django.utils import timezone as dj_timezone
+from database.mongodb import db, ensure_connection, ensure_indexes
+from .forms import RegistrationForm, LoginForm, ProfileForm, SkillForm, AddSkillForm, ExchangeForm, SessionForm, ReviewForm, MessageForm, PasswordChangeForm, password_hash, password_valid
+
+def oid(value):
+    try: return ObjectId(value)
+    except (InvalidId, TypeError): raise Http404("Record not found")
+def current(request):
+    key=request.session.get("user_id")
+    if not key: return None
+    try: return db().users.find_one({"_id":ObjectId(key),"active":True})
+    except InvalidId: return None
+def login_required(fn):
+    @wraps(fn)
+    def inner(request,*args,**kwargs):
+        if not current(request): messages.info(request,"Please sign in to continue."); return redirect("login")
+        return fn(request,*args,**kwargs)
+    return inner
+def admin_required(fn):
+    @wraps(fn)
+    def inner(request,*args,**kwargs):
+        user=current(request)
+        if not user: return redirect("login")
+        if not user.get("is_admin"): return HttpResponseForbidden("Administrator access required.")
+        return fn(request,*args,**kwargs)
+    return inner
+def oidstr(doc):
+    if doc: doc["id"]=str(doc["_id"])
+    return doc
+def safe_profile(user):
+    if not user: return None
+    return {k:user.get(k,"") for k in ("full_name","username","email","city","bio","photo","created_at","is_admin","is_demo")}|{"id":str(user["_id"])}
+def _is_visible_provider(user):
+    return bool(user and user.get("active", True) is not False and user.get("deleted") is not True and user.get("is_deleted") is not True and not user.get("deleted_at"))
+def _find_visible_provider(user_ref):
+    if user_ref is None: return None
+    candidates=[user_ref]
+    if not isinstance(user_ref,ObjectId):
+        try: candidates.append(ObjectId(str(user_ref)))
+        except (InvalidId,TypeError): pass
+    for candidate in candidates:
+        user=db().users.find_one({"_id":candidate})
+        if _is_visible_provider(user): return user
+    return None
+def _skill_key(skill):
+    return (skill.get("name_key") or skill.get("name") or "").strip().casefold()
+def notify_user(user_id, text, url_name="dashboard", url_kwargs=None):
+    db().notifications.insert_one({"user_id":user_id,"text":text,"url_name":url_name,"url_kwargs":url_kwargs or {},"read":False,"created_at":datetime.now(timezone.utc)})
+def home(request): return render(request,"home.html",{"user":safe_profile(current(request))})
+def about(request): return render(request,"about.html",{"user":safe_profile(current(request))})
+def error_403(request, exception=None): return render(request,"error.html",{"user":safe_profile(current(request)),"code":"403","heading":"Access denied","detail":"You do not have permission to view this page."},status=403)
+def error_404(request, exception=None): return render(request,"error.html",{"user":safe_profile(current(request)),"code":"404","heading":"Page not found","detail":"The page or record you requested could not be found."},status=404)
+def error_500(request): return render(request,"error.html",{"user":None,"code":"500","heading":"Something went wrong","detail":"The server hit an unexpected error. Please try again shortly."},status=500)
+def register(request):
+    if request.method=="POST":
+        form=RegistrationForm(request.POST)
+        if form.is_valid():
+            d=form.cleaned_data
+            try:
+                ensure_indexes(); doc={"full_name":d["full_name"].strip(),"username":d["username"].strip(),"username_key":d["username_key"],"email":d["email"].strip(),"email_key":d["email_key"],"password_hash":password_hash(d["password"]),"city":d["city"].strip(),"bio":d["bio"].strip(),"photo":"","active":True,"is_admin":False,"created_at":datetime.now(timezone.utc)}
+                db().users.insert_one(doc); request.session["user_id"]=str(doc["_id"]); messages.success(request,"Welcome to SkillSwap."); return redirect("dashboard")
+            except DuplicateKeyError:
+                form.add_error(None,"That username or email is already registered.")
+            except PyMongoError: messages.error(request,"MongoDB is unavailable. Check MONGODB_URI and try again.")
+    else: form=RegistrationForm()
+    return render(request,"form.html",{"form":form,"title":"Create your account","user":safe_profile(current(request))})
+def login_view(request):
+    if request.method=="POST":
+        form=LoginForm(request.POST)
+        if form.is_valid():
+            try:
+                ensure_connection(); identifier=form.cleaned_data["identifier"].strip().casefold(); user=db().users.find_one({"$or":[{"username_key":identifier},{"email_key":identifier}],"active":True})
+                if user and password_valid(form.cleaned_data["password"],user["password_hash"]):
+                    request.session.flush(); request.session["user_id"]=str(user["_id"]); return redirect("admin_dashboard" if user.get("is_admin") else "dashboard")
+                form.add_error(None,"Username or password was incorrect.")
+            except PyMongoError: form.add_error(None,"MongoDB is unavailable. Check your connection and try again.")
+    else: form=LoginForm()
+    return render(request,"form.html",{"form":form,"title":"Sign in","user":safe_profile(current(request))})
+def logout_view(request):
+    if request.method!="POST": return HttpResponseForbidden("POST required")
+    request.session.flush(); messages.info(request,"You have been signed out."); return redirect("home")
+@login_required
+def dashboard(request):
+    u=current(request); d=db(); uid=u["_id"]
+    recent_skills=list(d.skills.find({"owner":uid}).sort("created_at",-1).limit(4)); [oidstr(x) for x in recent_skills]
+    notifications=list(d.notifications.find({"user_id":uid}).sort("created_at",-1).limit(5))
+    for n in notifications: oidstr(n)
+    return render(request,"dashboard.html",{"user":safe_profile(u),"teach":d.skills.count_documents({"owner":uid,"kind":"teach"}),"learn":d.skills.count_documents({"owner":uid,"kind":"learn"}),"incoming":d.exchange_requests.count_documents({"receiver":uid}),"outgoing":d.exchange_requests.count_documents({"sender":uid}),"pending":d.exchange_requests.count_documents({"$or":[{"receiver":uid},{"sender":uid}],"status":"Pending"}),"accepted":d.exchange_requests.count_documents({"$or":[{"receiver":uid},{"sender":uid}],"status":"Accepted"}),"completed":d.exchange_requests.count_documents({"$or":[{"receiver":uid},{"sender":uid}],"status":"Completed"}),"upcoming":d.learning_sessions.count_documents({"participants":uid,"status":"Scheduled","starts_at":{"$gte":datetime.now(timezone.utc)}}),"recent_skills":recent_skills,"notifications":notifications})
+@login_required
+def profile(request):
+    if request.method!="GET": return HttpResponseNotAllowed(["GET"])
+    return redirect("public_profile",user_id=str(current(request)["_id"]))
+def public_profile(request,user_id):
+    if request.method!="GET": return HttpResponseNotAllowed(["GET"])
+    target=_find_visible_provider(oid(user_id))
+    if not target: raise Http404
+    viewer=current(request); own=bool(viewer and viewer["_id"]==target["_id"])
+    skills=list(db().skills.find({"owner":target["_id"]}).sort("kind",1)); reviews=list(db().reviews.find({"target":target["_id"]}).sort("created_at",-1).limit(30))
+    for x in skills: oidstr(x)
+    for x in reviews: oidstr(x); x["reviewer_user"]=db().users.find_one({"_id":x["reviewer"]},{"username":1})
+    avg=round(sum(x["rating"] for x in reviews)/len(reviews),1) if reviews else None
+    return render(request,"profile.html",{"user":safe_profile(viewer),"target":safe_profile(target),"skills":skills,"teach_skills":[x for x in skills if x.get("kind")=="teach"],"learn_skills":[x for x in skills if x.get("kind")=="learn"],"reviews":reviews,"average":avg,"own":own})
+@login_required
+def edit_profile(request):
+    u=current(request)
+    if request.method=="POST":
+        form=ProfileForm(request.POST,request.FILES)
+        if form.is_valid():
+            d=form.cleaned_data; update={k:d[k].strip() for k in ("full_name","city","bio")}; update["email"]=d["email"].strip(); update["email_key"]=d["email"].strip().lower()
+            f=d.get("photo")
+            if f:
+                if f.size>settings.MAX_UPLOAD_SIZE: form.add_error("photo","Image must be 2 MB or smaller.")
+                else:
+                    try:
+                        width,height=get_image_dimensions(f)
+                        if not width or width>5000 or height>5000: form.add_error("photo","Upload a valid image up to 5000×5000 pixels.")
+                        else:
+                            import os, uuid
+                            from django.core.files.storage import default_storage
+                            ext=os.path.splitext(f.name)[1].lower()
+                            if ext not in (".jpg",".jpeg",".png",".webp"): form.add_error("photo","Use JPG, PNG or WebP.")
+                            else: update["photo"]="/media/"+default_storage.save("profiles/"+uuid.uuid4().hex+ext,f)
+                    except Exception: form.add_error("photo","Upload a valid image file.")
+            if not form.errors:
+                try: db().users.update_one({"_id":u["_id"]},{"$set":update}); messages.success(request,"Profile updated."); return redirect("profile")
+                except DuplicateKeyError: form.add_error("email","Email is already in use.")
+    else: form=ProfileForm(initial={k:u.get(k,"") for k in ("full_name","email","city","bio")})
+    return render(request,"profile_edit.html",{"form":form,"user":safe_profile(u)})
+@login_required
+def account_settings(request):
+    u=current(request)
+    if request.method=="POST":
+        form=PasswordChangeForm(request.POST)
+        if form.is_valid():
+            if not password_valid(form.cleaned_data["current_password"],u["password_hash"]):
+                form.add_error("current_password","Current password is incorrect.")
+            else:
+                db().users.update_one({"_id":u["_id"]},{"$set":{"password_hash":password_hash(form.cleaned_data["new_password"])}})
+                request.session.cycle_key(); messages.success(request,"Your password was updated."); return redirect("settings")
+    else: form=PasswordChangeForm()
+    return render(request,"settings.html",{"user":safe_profile(u),"form":form})
+@login_required
+def skills(request):
+    if request.method!="GET": return HttpResponseNotAllowed(["GET"])
+    u=current(request)
+    rows=list(db().skills.find({"owner":u["_id"]}).sort("kind",1)); [oidstr(x) for x in rows]
+    return render(request,"skills.html",{"user":safe_profile(u),"skills":rows})
+@login_required
+def add_skill(request):
+    u=current(request)
+    if request.method=="POST":
+        form=AddSkillForm(request.POST)
+        if form.is_valid():
+            data=form.cleaned_data; name=" ".join(data["name"].split()); key=name.casefold()
+            duplicate=next((skill for skill in db().skills.find({"owner":u["_id"],"kind":data["kind"]},{"name":1,"name_key":1}) if _skill_key(skill)==key),None)
+            if duplicate:
+                form.add_error("name","You already added this skill with the same type.")
+            else:
+                doc={"owner":u["_id"],"kind":data["kind"],"name":name,"name_key":key,"category":data["category"].strip(),"level":data["level"],"description":data["description"].strip(),"created_at":datetime.now(timezone.utc)}
+                try:
+                    db().skills.insert_one(doc)
+                    messages.success(request,"Skill added to your profile.")
+                    return redirect("profile")
+                except DuplicateKeyError:
+                    form.add_error("name","You already added this skill with the same type.")
+    else: form=AddSkillForm()
+    return render(request,"add_skill.html",{"user":safe_profile(u),"form":form})
+@login_required
+def delete_skill(request,skill_id):
+    if request.method!="POST": return HttpResponseForbidden("POST required")
+    db().skills.delete_one({"_id":oid(skill_id),"owner":current(request)["_id"]}); messages.success(request,"Skill removed."); return redirect("skills")
+@login_required
+def edit_skill(request,skill_id):
+    u=current(request); record=db().skills.find_one({"_id":oid(skill_id),"owner":u["_id"]})
+    if not record: raise Http404
+    if request.method=="POST":
+        form=SkillForm(request.POST)
+        if form.is_valid():
+            d=form.cleaned_data; name=d["name"].strip()
+            try:
+                db().skills.update_one({"_id":record["_id"],"owner":u["_id"]},{"$set":{"kind":d["kind"],"name":name,"name_key":name.casefold(),"category":d["category"].strip(),"level":d["level"],"description":d["description"].strip(),"updated_at":datetime.now(timezone.utc)}})
+                messages.success(request,"Skill updated."); return redirect("skills")
+            except DuplicateKeyError: form.add_error("name","You already have that skill in this list.")
+    else: form=SkillForm(initial={k:record.get(k,"") for k in ("kind","name","category","level","description")})
+    return render(request,"form.html",{"form":form,"title":"Edit skill","user":safe_profile(u)})
+@login_required
+def skill_detail(request,skill_id):
+    record=db().skills.find_one({"_id":oid(skill_id),"kind":"teach"})
+    if not record: raise Http404("Skill not found")
+    owner=_find_visible_provider(record.get("owner",record.get("user_id")))
+    if not owner: raise Http404("Skill provider not found")
+    owner_profile=safe_profile(owner)
+    return render(request,"skill_detail.html",{"user":safe_profile(current(request)),"skill":record,"provider":owner_profile,"is_demo":owner.get("is_demo",False)})
+@login_required
+def discover(request):
+    u=current(request); d=db(); query=" ".join(request.GET.get("q","").split()); category=request.GET.get("category","").strip()
+    filt={"kind":"teach"}
+    if query:
+        contains={"$regex":re.escape(query),"$options":"i"}
+        filt["$or"]=[{"name":contains},{"category":contains},{"description":contains}]
+    if category:
+        filt["category"]={"$regex":"^"+re.escape(category)+"$","$options":"i"}
+
+    found=list(d.skills.find(filt).sort("name",1)); owner_refs=set()
+    for skill in found:
+        owner_ref=skill.get("owner",skill.get("user_id"))
+        if owner_ref is None: continue
+        owner_refs.add(owner_ref)
+        if not isinstance(owner_ref,ObjectId):
+            try: owner_refs.add(ObjectId(str(owner_ref)))
+            except (InvalidId,TypeError): pass
+    owners={str(owner["_id"]):owner for owner in d.users.find({"_id":{"$in":list(owner_refs)}})} if owner_refs else {}
+    my_learn_keys={_skill_key(skill) for skill in d.skills.find({"owner":u["_id"],"kind":"learn"},{"name":1,"name_key":1})}
+    my_teach_keys={_skill_key(skill) for skill in d.skills.find({"owner":u["_id"],"kind":"teach"},{"name":1,"name_key":1})}
+    eligible_owner_ids=[owner["_id"] for owner in owners.values() if _is_visible_provider(owner)]
+    provider_wants={}
+    if eligible_owner_ids:
+        for wanted in d.skills.find({"owner":{"$in":eligible_owner_ids},"kind":"learn"},{"owner":1,"name":1,"name_key":1}):
+            provider_wants.setdefault(str(wanted["owner"]),set()).add(_skill_key(wanted))
+    grouped={}
+    for skill in found:
+        owner_ref=skill.get("owner",skill.get("user_id")); owner=owners.get(str(owner_ref))
+        if not owner: 
+            try: owner=owners.get(str(ObjectId(str(owner_ref))))
+            except (InvalidId,TypeError): owner=None
+        if not _is_visible_provider(owner): continue
+        owner_key=str(owner["_id"]); skill_key=_skill_key(skill)
+        item=grouped.setdefault(owner_key,{"owner":safe_profile(owner),"skills":[],"reciprocal":False,"is_self":owner["_id"]==u["_id"]})
+        skill["id"]=str(skill["_id"]); item["skills"].append(skill)
+        if skill_key in my_learn_keys: item["reciprocal"]=True
+
+    for owner_key,item in grouped.items():
+        item["reciprocal"] |= bool(provider_wants.get(owner_key,set()) & my_teach_keys)
+
+    categories=sorted({value.strip() for value in d.skills.distinct("category",{"kind":"teach"}) if isinstance(value,str) and value.strip()},key=str.casefold)
+    results=sorted(grouped.values(),key=lambda item:(not item["reciprocal"],(item["owner"].get("full_name") or item["owner"].get("username") or "").casefold()))
+    return render(request,"discover.html",{"user":safe_profile(u),"results":results,"q":query,"category":category,"categories":categories,"has_filters":bool(query or category)})
+@login_required
+def send_request(request,user_id):
+    u=current(request); receiver=_find_visible_provider(oid(user_id))
+    if not receiver or receiver["_id"]==u["_id"]: raise Http404
+    if request.method=="POST":
+        form=ExchangeForm(request.POST)
+        if form.is_valid():
+            d=form.cleaned_data; requested=d["requested_skill"].strip(); offered=d["offered_skill"].strip()
+            owns=db().skills.find_one({"owner":receiver["_id"],"kind":"teach","name_key":requested.casefold()})
+            offers=db().skills.find_one({"owner":u["_id"],"kind":"teach","name_key":offered.casefold()})
+            if not owns: form.add_error("requested_skill","That user does not list this teaching skill.")
+            if not offers: form.add_error("offered_skill","Add this to your skills you can teach first.")
+            if not form.errors:
+                duplicate=db().exchange_requests.find_one({"sender":u["_id"],"receiver":receiver["_id"],"requested_key":requested.casefold(),"offered_key":offered.casefold(),"status":{"$in":["Pending","Accepted"]}})
+                if duplicate: form.add_error(None,"An active request for this exchange already exists.")
+                else:
+                    doc={"sender":u["_id"],"receiver":receiver["_id"],"requested_skill":requested,"requested_key":requested.casefold(),"offered_skill":offered,"offered_key":offered.casefold(),"message":d["message"].strip(),"status":"Pending","created_at":datetime.now(timezone.utc),"updated_at":datetime.now(timezone.utc)}
+                    db().exchange_requests.insert_one(doc); notify_user(receiver["_id"],f"New exchange request from {u['username']}.","requests"); messages.success(request,"Exchange request sent."); return redirect("requests")
+    else: form=ExchangeForm(initial={"requested_skill":request.GET.get("skill","")})
+    return render(request,"form.html",{"form":form,"title":"Request a skill exchange with "+receiver["username"],"user":safe_profile(u),"target":safe_profile(receiver)})
+@login_required
+def requests_page(request):
+    u=current(request); d=db(); docs=list(d.exchange_requests.find({"$or":[{"sender":u["_id"]},{"receiver":u["_id"]}]}).sort("created_at",-1).limit(100))
+    for x in docs: oidstr(x); x["sender_user"]=d.users.find_one({"_id":x["sender"]},{"username":1}); x["receiver_user"]=d.users.find_one({"_id":x["receiver"]},{"username":1}); x["incoming"]=x["receiver"]==u["_id"]
+    return render(request,"requests.html",{"user":safe_profile(u),"requests":docs})
+@login_required
+def request_action(request,request_id,action):
+    if request.method!="POST": return HttpResponseForbidden("POST required")
+    u=current(request); doc=db().exchange_requests.find_one({"_id":oid(request_id)})
+    if not doc: raise Http404
+    allowed={"accept":(doc["receiver"],"Pending","Accepted"),"reject":(doc["receiver"],"Pending","Rejected"),"cancel":(doc["sender"],"Pending","Cancelled"),"complete":(doc["sender"],"Accepted","Completed")}
+    if action not in allowed: raise Http404
+    owner,old,new=allowed[action]
+    if owner!=u["_id"]: return HttpResponseForbidden("You cannot change this request.")
+    db().exchange_requests.update_one({"_id":doc["_id"],"status":old},{"$set":{"status":new,"updated_at":datetime.now(timezone.utc)}})
+    other=doc["sender"] if u["_id"]==doc["receiver"] else doc["receiver"]
+    notify_user(other,f"Your exchange request was {new.lower()}.","requests")
+    messages.success(request,"Request updated."); return redirect("requests")
+@login_required
+def sessions_page(request):
+    u=current(request); d=db(); q={"$or":[{"sender":u["_id"]},{"receiver":u["_id"]}],"status":"Accepted"}; exchanges=list(d.exchange_requests.find(q))
+    pending_incoming=d.exchange_requests.count_documents({"receiver":u["_id"],"status":"Pending"})
+    for exchange in exchanges: exchange["id"]=str(exchange["_id"])
+    accepted={x["_id"]:x for x in exchanges}
+    if request.method=="POST":
+        form=SessionForm(request.POST); exid=request.POST.get("exchange_id","")
+        try: ex=accepted.get(ObjectId(exid))
+        except InvalidId: ex=None
+        if not ex: form.add_error(None,"Choose an exchange you participate in.")
+        if form.is_valid() and ex:
+            dt=form.cleaned_data["starts_at"]
+            if dj_timezone.is_naive(dt): dt=dj_timezone.make_aware(dt)
+            if dt<=dj_timezone.now(): form.add_error("starts_at","Choose a future date and time.")
+            else:
+                d.learning_sessions.insert_one({"exchange_id":ex["_id"],"participants":[ex["sender"],ex["receiver"]],"starts_at":dt,"meeting_url":form.cleaned_data["meeting_url"],"location":form.cleaned_data["location"].strip(),"description":form.cleaned_data["description"].strip(),"status":"Scheduled","created_at":datetime.now(timezone.utc)}); other=ex["receiver"] if ex["sender"]==u["_id"] else ex["sender"]; notify_user(other,f"{u['username']} scheduled a learning session.","sessions"); messages.success(request,"Session scheduled."); return redirect("sessions")
+    else: form=SessionForm()
+    rows=list(d.learning_sessions.find({"participants":u["_id"]}).sort("starts_at",1).limit(100))
+    for x in rows: oidstr(x); x["exchange"]=accepted.get(x["exchange_id"]) or d.exchange_requests.find_one({"_id":x["exchange_id"]}); x["is_upcoming"]=x["starts_at"]>=datetime.now(timezone.utc)
+    return render(request,"sessions.html",{"user":safe_profile(u),"sessions":rows,"form":form,"exchanges":list(accepted.values()),"pending_incoming":pending_incoming})
+@login_required
+def session_action(request,session_id,action):
+    if request.method!="POST": return HttpResponseForbidden("POST required")
+    u=current(request); doc=db().learning_sessions.find_one({"_id":oid(session_id),"participants":u["_id"]})
+    if not doc: raise Http404
+    status={"complete":("Scheduled","Completed"),"cancel":("Scheduled","Cancelled")}.get(action)
+    if not status: raise Http404
+    db().learning_sessions.update_one({"_id":doc["_id"],"status":status[0]},{"$set":{"status":status[1]}})
+    if status[1]=="Completed":
+        remaining=db().learning_sessions.count_documents({"exchange_id":doc["exchange_id"],"status":"Scheduled"})
+        if not remaining: db().exchange_requests.update_one({"_id":doc["exchange_id"],"status":"Accepted"},{"$set":{"status":"Completed","updated_at":datetime.now(timezone.utc)}})
+    messages.success(request,"Session updated."); return redirect("sessions")
+@login_required
+def reviews_page(request):
+    u=current(request); d=db(); completed=list(d.exchange_requests.find({"$or":[{"sender":u["_id"]},{"receiver":u["_id"]}],"status":"Completed"})); reviewable=[]
+    for ex in completed:
+        other=ex["receiver"] if ex["sender"]==u["_id"] else ex["sender"]
+        if not d.reviews.find_one({"exchange_id":ex["_id"],"reviewer":u["_id"]}): reviewable.append((ex,other))
+    if request.method=="POST":
+        form=ReviewForm(request.POST)
+        try: exid=ObjectId(request.POST.get("exchange_id","")); selected=next(((e,o) for e,o in reviewable if e["_id"]==exid),None)
+        except InvalidId: selected=None
+        if not selected: form.add_error(None,"This completed exchange is not eligible for a review.")
+        if form.is_valid() and selected:
+            ex,other=selected; d.reviews.insert_one({"exchange_id":ex["_id"],"reviewer":u["_id"],"target":other,"rating":form.cleaned_data["rating"],"text":form.cleaned_data["text"].strip(),"created_at":datetime.now(timezone.utc)}); messages.success(request,"Review submitted."); return redirect("reviews")
+    else: form=ReviewForm()
+    received=list(d.reviews.find({"target":u["_id"]}).sort("created_at",-1).limit(100))
+    for r in received: oidstr(r); r["author"]=d.users.find_one({"_id":r["reviewer"]},{"username":1})
+    return render(request,"reviews.html",{"user":safe_profile(u),"reviewable":reviewable,"form":form,"reviews":received})
+@login_required
+def messages_page(request,exchange_id=None):
+    u=current(request); d=db()
+    eligible=list(d.exchange_requests.find({"$or":[{"sender":u["_id"]},{"receiver":u["_id"]}],"status":{"$in":["Accepted","Completed"]}}).sort("updated_at",-1))
+    for exchange in eligible:
+        other_id=exchange["receiver"] if exchange["sender"]==u["_id"] else exchange["sender"]
+        exchange["id"]=str(exchange["_id"]); exchange["other_id"]=str(other_id)
+        exchange["other"]=d.users.find_one({"_id":other_id},{"username":1,"full_name":1})
+        exchange["latest_message"]=d.messages.find_one({"exchange_id":exchange["_id"]},sort=[("created_at",-1)])
+    selected=None
+    if exchange_id:
+        wanted=oid(exchange_id)
+        selected=next((x for x in eligible if x["_id"]==wanted),None)
+        if not selected: raise Http404("Conversation not available")
+    elif eligible: selected=eligible[0]
+    form=MessageForm()
+    if request.method=="POST":
+        form=MessageForm(request.POST)
+        if not selected: form.add_error(None,"Choose an accepted exchange before sending a message.")
+        if form.is_valid() and selected:
+            receiver=selected["receiver"] if selected["sender"]==u["_id"] else selected["sender"]
+            now=datetime.now(timezone.utc)
+            d.messages.insert_one({"exchange_id":selected["_id"],"sender":u["_id"],"receiver":receiver,"text":form.cleaned_data["text"].strip(),"created_at":now})
+            notify_user(receiver,f"New message from {u['username']}.","message_thread",{"exchange_id":str(selected["_id"])})
+            return redirect("message_thread",exchange_id=str(selected["_id"]))
+    conversation=[]
+    if selected:
+        conversation=list(d.messages.find({"exchange_id":selected["_id"]}).sort("created_at",1).limit(300))
+        for item in conversation:
+            item["id"]=str(item["_id"]); item["mine"]=item["sender"]==u["_id"]
+            item["author"]=u.get("username") if item["mine"] else selected["other"].get("username")
+    return render(request,"messages.html",{"user":safe_profile(u),"exchanges":eligible,"selected":selected,"conversation":conversation,"form":form})
+@admin_required
+def admin_dashboard(request):
+    d=db(); search=request.GET.get("q","").strip(); query={}
+    if search: query={"$or":[{"username":{"$regex":re.escape(search),"$options":"i"}},{"email":{"$regex":re.escape(search),"$options":"i"}},{"city":{"$regex":re.escape(search),"$options":"i"}}]}
+    users=list(d.users.find(query, {"password_hash":0}).sort("created_at",-1).limit(200)); [oidstr(x) for x in users]
+    return render(request,"admin.html",{"user":safe_profile(current(request)),"users":users,"search":search,"user_count":d.users.count_documents({}),"skill_count":d.skills.count_documents({}),"request_count":d.exchange_requests.count_documents({}),"pending":d.exchange_requests.count_documents({"status":"Pending"}),"completed":d.exchange_requests.count_documents({"status":"Completed"}),"skills":list(d.skills.find().limit(100)),"requests":list(d.exchange_requests.find().sort("created_at",-1).limit(100))})
+@admin_required
+def admin_user_action(request,user_id,action):
+    if request.method!="POST": return HttpResponseForbidden("POST required")
+    if action not in ("suspend","activate"): raise Http404
+    uid=oid(user_id); u=current(request)
+    if uid==u["_id"]: return HttpResponseForbidden("You cannot suspend your own admin account.")
+    db().users.update_one({"_id":uid,"is_admin":{"$ne":True}},{"$set":{"active":action=="activate"}}); messages.success(request,"Account state updated."); return redirect("admin_dashboard")

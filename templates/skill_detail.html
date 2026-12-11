@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ skill.name }} · Skill details{% endblock %}
+{% block content %}
+<section class="app-page skill-detail-page">
+  <a href="{% url 'discover' %}" class="detail-back">← Back to Explore skills</a>
+  <div class="skill-detail-layout">
+    <article class="content-card skill-detail-main"><span class="eyebrow">{{ skill.category|upper }} · SKILL OFFERING</span><div class="detail-title-row"><div><h1>{{ skill.name }}</h1><p>Learn directly from a community member who’s ready to share their experience.</p></div><span class="level-pill">{{ skill.level }}</span></div><div class="detail-description"><span class="mini-label">ABOUT THIS SKILL</span><p>{{ skill.description|default:'The provider has not added a description yet. Send a request to start a conversation about what you would like to learn.' }}</p></div><div class="detail-callout"><span class="detail-callout-icon">✦</span><div><b>Learn at your own pace</b><small>Agree on goals and session times together after your exchange is accepted.</small></div></div>{% if not is_demo %}<a class="btn btn-primary btn-lg" href="{% url 'send_request' provider.id %}?skill={{ skill.name|urlencode }}">Request this skill <span>→</span></a>{% else %}<p class="demo-note">This sample skill is part of a demo profile and can’t receive exchange requests.</p>{% endif %}</article>
+    <aside class="content-card provider-detail-card"><span class="eyebrow">YOUR POTENTIAL TEACHER</span><div class="provider-detail-avatar">{{ provider.username|first|upper }}</div><h2>{{ provider.full_name|default:provider.username }}</h2><p class="provider-handle">@{{ provider.username }} · {{ provider.city|default:'SkillSwap member' }}</p>{% if is_demo %}<span class="demo-label">DEMO PROFILE</span>{% endif %}<p class="provider-bio">{{ provider.bio|default:'A SkillSwap member sharing what they know.' }}</p><a class="btn btn-outline-primary w-100" href="{% url 'public_profile' provider.id %}">View full profile <span>↗</span></a></aside>
+  </div>
+</section>
+{% endblock %}

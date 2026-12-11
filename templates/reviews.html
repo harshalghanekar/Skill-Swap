@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Community reviews{% endblock %}
+{% block content %}
+<section class="app-page">
+  <header class="page-heading"><div><span class="eyebrow">KIND WORDS, USEFUL FEEDBACK</span><h1>Reviews and thanks.</h1><p>Thoughtful feedback helps everyone feel good about their next skill exchange.</p></div></header>
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-5"><section class="content-card review-compose"><div class="card-heading"><div><span class="eyebrow">YOUR TURN</span><h2>Share a few words</h2></div><span class="heading-spark">✦</span></div><p class="card-intro">After you complete an exchange, rate your partner and let them know how it went.</p>
+    {% for ex,other in reviewable %}<form method="post" class="review-form">{% csrf_token %}<input type="hidden" name="exchange_id" value="{{ ex.id }}"><div class="review-for">Review for member <b>{{ other }}</b><small>{{ ex.requested_skill }} exchange</small></div>{{ form.non_field_errors }}{% for field in form %}<div class="form-row"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<button class="btn btn-primary w-100">Share review <span>→</span></button></form>
+    {% empty %}<div class="schedule-empty"><span class="empty-icon">✦</span><h3>Reviews unlock after an exchange</h3><p>Complete an exchange and you’ll be able to leave feedback for your partner here.</p><a class="subtle-link" href="{% url 'requests' %}">View my exchanges <span>→</span></a></div>{% endfor %}
+    </section></div>
+    <div class="col-lg-7"><div class="reviews-list-head"><div><span class="eyebrow">COMMUNITY FEEDBACK</span><h2>What members say about you</h2></div><span class="count-pill">{{ reviews|length }} reviews</span></div><div class="reviews-list">{% for r in reviews %}<article class="review-card"><div class="review-avatar">{{ r.author.username|first|upper|default:'S' }}</div><div class="review-content"><div class="review-content-head"><div><b>{{ r.author.username|default:'SkillSwap member' }}</b><small>{{ r.created_at|date:'M j, Y' }}</small></div><span class="star-rating">★ {{ r.rating }}.0</span></div><p>“{{ r.text }}”</p></div></article>{% empty %}<div class="empty-state compact-empty"><span class="empty-icon">☆</span><h3>Your reviews will show here</h3><p>As you share skills, members can leave feedback on your profile.</p></div>{% endfor %}</div></div>
+  </div>
+</section>
+{% endblock %}

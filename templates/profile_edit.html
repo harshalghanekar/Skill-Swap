@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Edit your profile{% endblock %}
+{% block content %}
+<section class="app-page profile-edit-page">
+  <header class="page-heading"><div><span class="eyebrow">YOUR PUBLIC INTRODUCTION</span><h1>Make your profile yours.</h1><p>Help other members learn a little about you before you meet to share a skill.</p></div><a href="{% url 'profile' %}" class="btn btn-outline-primary">Back to profile <span>↗</span></a></header>
+  <form method="post" enctype="multipart/form-data" class="profile-edit-layout">{% csrf_token %}
+    <aside class="content-card edit-photo-card"><span class="eyebrow">PROFILE PHOTO</span><div class="edit-photo-preview" id="photo-preview-wrap">{% if user.photo %}<img id="photo-preview" src="{{ user.photo }}" alt="Current profile photo">{% else %}<div id="photo-preview" class="edit-photo-initial">{{ user.username|first|upper }}</div>{% endif %}</div><h2>{{ user.full_name|default:user.username }}</h2><p>A friendly photo makes it easier for the community to recognize you.</p><label class="btn btn-outline-primary photo-select" for="id_photo">Choose a photo</label><span class="photo-hint">JPG, PNG or WebP · 2 MB max</span></aside>
+    <section class="content-card edit-details-card"><div class="section-card-heading"><div><span class="eyebrow">PROFILE DETAILS</span><h2>Your introduction</h2></div><span class="heading-spark">✎</span></div><p class="card-intro">Your name, city and short bio appear on your member profile.</p>
+      {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="edit-fields">{% for field in form %}<div class="form-row {% if field.name == 'bio' %}edit-bio-row{% elif field.name == 'photo' %}hidden-photo-row{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name != 'bio' and field.name != 'photo' %}<span class="required-mark">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}</div>
+      <div class="edit-form-footer"><span>Your email is private and used for your account.</span><button class="btn btn-primary">Save profile changes <span>→</span></button></div>
+    </section>
+  </form>
+</section>
+<script>
+(()=>{const input=document.getElementById('id_photo');if(!input)return;input.addEventListener('change',()=>{const file=input.files&&input.files[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){input.value='';return;}const url=URL.createObjectURL(file);const old=document.getElementById('photo-preview');const img=document.createElement('img');img.id='photo-preview';img.alt='Selected profile photo preview';img.src=url;old.replaceWith(img);});})();
+</script>
+{% endblock %}

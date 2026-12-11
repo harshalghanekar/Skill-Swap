@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Explore skills{% endblock %}
+{% block content %}
+<section class="app-page discover-page">
+  <header class="page-heading discover-heading">
+    <div><span class="eyebrow">THE COMMUNITY</span><h1>Find your next skill match.</h1><p>Search what you want to learn. Results include members who listed a skill under “I can teach.”</p></div>
+    <a class="btn btn-outline-primary" href="{% url 'skills' %}">List a skill <span>＋</span></a>
+  </header>
+
+  <form id="explore-search-form" class="search-panel" method="get" action="{% url 'discover' %}">
+    <label class="form-label" for="skill-query">Search skills, categories, or descriptions</label>
+    <div class="discover-search-row">
+      <div class="discover-query-wrap"><span class="search-symbol" aria-hidden="true">⌕</span><input id="skill-query" class="form-control discover-query" name="q" value="{{ q }}" placeholder="Try Python, web development, or design" autocomplete="off"></div>
+      <button id="search-submit" class="btn btn-primary search-submit" type="submit"><span>Search skills</span><span aria-hidden="true">→</span></button>
+      <a class="btn btn-outline-primary clear-search" href="{% url 'discover' %}">Clear filters</a>
+    </div>
+    <div class="discover-filter-row">
+      <label for="skill-category">Category</label>
+      <select id="skill-category" class="form-select" name="category">
+        <option value="">All categories</option>
+        {% for item in categories %}<option value="{{ item }}" {% if category|lower == item|lower %}selected{% endif %}>{{ item }}</option>{% endfor %}
+      </select>
+      <span class="search-hint">Partial, case-insensitive search across skill names, categories, and descriptions.</span>
+    </div>
+    <div id="search-loading" class="search-loading" role="status" aria-live="polite" hidden><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Searching teaching skills…</div>
+  </form>
+
+  <div class="results-heading"><div><span class="eyebrow">SKILL PROVIDERS</span><h2>People ready to share</h2></div><span class="results-note">{{ results|length }} provider{{ results|length|pluralize }}</span></div>
+  <div class="row g-3">
+    {% for result in results %}
+    <div class="col-md-6 col-xl-4"><article class="member-card">
+      <div class="member-card-head">
+        {% if result.owner.photo %}<img class="member-avatar member-avatar-photo" src="{{ result.owner.photo }}" alt="{{ result.owner.full_name|default:result.owner.username }}’s profile picture">{% else %}<div class="member-avatar" aria-hidden="true">{{ result.owner.username|first|upper }}</div>{% endif %}
+        <div class="member-info"><h3>{{ result.owner.full_name|default:result.owner.username }}</h3><span>@{{ result.owner.username }}{% if result.owner.city %} · {{ result.owner.city }}{% endif %}</span>{% if result.owner.is_demo %}<span class="demo-label">DEMO PROFILE</span>{% endif %}{% if result.is_self %}<span class="provider-self-label">YOUR LISTING</span>{% endif %}</div>
+        {% if result.reciprocal %}<span class="match-pill"><i>↔</i> Good match</span>{% endif %}
+      </div>
+      <div class="member-skills"><small class="mini-label">CAN TEACH</small>
+        {% for skill in result.skills %}<article class="discover-skill">
+          <div class="discover-skill-heading"><div><a class="skill-name-link" href="{% url 'skill_detail' skill.id %}"><b>{{ skill.name }}</b></a>{% if skill.category %}<span>{{ skill.category }}</span>{% endif %}</div>{% if skill.level %}<span class="level-pill">{{ skill.level }}</span>{% endif %}</div>
+          {% if skill.description %}<p class="discover-skill-description">{{ skill.description }}</p>{% endif %}
+          {% if result.is_self %}<button class="btn btn-primary btn-sm discover-request" type="button" disabled title="You cannot send an exchange request to yourself.">Send exchange request</button>{% elif result.owner.is_demo %}<button class="btn btn-primary btn-sm discover-request" type="button" disabled title="Sample profiles cannot receive exchange requests.">Send exchange request · sample</button>{% else %}<a class="btn btn-primary btn-sm discover-request" href="{% url 'send_request' result.owner.id %}?skill={{ skill.name|urlencode }}">Send exchange request <span aria-hidden="true">→</span></a>{% endif %}
+        </article>{% endfor %}
+      </div>
+      <div class="member-card-actions"><a class="btn btn-outline-primary" href="{% url 'public_profile' result.owner.id %}">View profile <span aria-hidden="true">↗</span></a></div>
+    </article></div>
+    {% empty %}
+    <div class="col-12"><div class="empty-state discover-empty"><span class="empty-icon" aria-hidden="true">⌕</span><h3>{% if has_filters %}No teaching skills found{% else %}No teaching listings yet{% endif %}</h3><p>{% if has_filters %}No active provider matched “{{ q|default:category }}”. Search checks skill names, categories, and descriptions. Try a shorter keyword or clear your filters.{% else %}When members list skills under “I can teach,” they’ll appear here.{% endif %}</p><a class="btn btn-outline-primary" href="{% url 'discover' %}">Clear filters</a></div></div>
+    {% endfor %}
+  </div>
+</section>
+<script>
+  document.getElementById("explore-search-form").addEventListener("submit", function () {
+    document.getElementById("search-loading").hidden = false;
+    const button = document.getElementById("search-submit");
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+  });
+</script>
+{% endblock %}

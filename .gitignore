@@ -1,0 +1,52 @@
+# Local environment files and credentials
+.env
+.env.*
+*.env
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python interpreters, environments, and bytecode
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django local uploads, collected static files, and databases
+media/
+staticfiles/
+*.sqlite3
+*.sqlite3-journal
+*.log
+logs/
+
+# Test, lint, and build artifacts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+build/
+dist/
+*.egg-info/
+
+# Locally installed MongoDB Shell distributions
+tools/mongosh/
+tools/mongosh-*/
+
+# Editor and operating-system files
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

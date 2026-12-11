@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Learn together, grow together{% endblock %}
+{% block content %}
+<section class="home-hero">
+  <div class="hero-copy">
+    <span class="eyebrow"><span class="eyebrow-dot"></span> A community built on sharing</span>
+    <h1>Trade knowledge.<br><span>Grow together.</span></h1>
+    <p class="hero-lead">You already know something someone else wants to learn. Find your people and make your next skill exchange happen.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{% if user %}{% url 'discover' %}{% else %}{% url 'register' %}{% endif %}">Find your skill match <span aria-hidden="true">→</span></a>
+      <a class="btn btn-link" href="{% url 'about' %}">See how it works</a>
+    </div>
+    <div class="hero-note"><span class="note-avatars"><i>A</i><i>M</i><i>R</i></span><span>Real people. Useful skills. No course fees.</span></div>
+  </div>
+  <div class="hero-visual" aria-label="Example of a two-way skill exchange">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="floating-label label-top"><span class="label-icon purple">✦</span><span><b>Teach a skill</b><small>Share what you know</small></span></div>
+    <div class="swap-card">
+      <div class="swap-card-top"><span>YOUR NEXT EXCHANGE</span><span class="live-dot">● MATCH</span></div>
+      <div class="person-row"><div class="person-avatar avatar-blue">P</div><div class="person-meta"><b>Python basics</b><small>You can teach</small></div><span class="skill-tag">ADVANCED</span></div>
+      <div class="swap-middle"><span></span><b>↕</b><span></span></div>
+      <div class="person-row"><div class="person-avatar avatar-peach">✎</div><div class="person-meta"><b>Digital illustration</b><small>You want to learn</small></div><span class="skill-tag">BEGINNER</span></div>
+      <div class="match-footer"><span class="match-check">✓</span><span><b>A good match starts both ways</b><small>Find members who can teach what you want.</small></span></div>
+    </div>
+    <div class="floating-label label-bottom"><span class="label-icon green">↗</span><span><b>Learn something new</b><small>One exchange at a time</small></span></div>
+  </div>
+</section>
+<section class="steps-section">
+  <div class="section-heading"><span class="eyebrow">A simple way to learn</span><h2>Make your skills go further.</h2></div>
+  <div class="row g-3">
+    <div class="col-md-4"><article class="step-card"><span class="step-number">01</span><div class="step-icon icon-lavender">↗</div><h3>Share what you know</h3><p>Add the skills you can teach and the ones you’d love to learn.</p></article></div>
+    <div class="col-md-4"><article class="step-card"><span class="step-number">02</span><div class="step-icon icon-peach">⌕</div><h3>Find a good match</h3><p>Discover people by skill, experience level and city.</p></article></div>
+    <div class="col-md-4"><article class="step-card"><span class="step-number">03</span><div class="step-icon icon-green">✓</div><h3>Learn by doing</h3><p>Arrange a session, share feedback and keep growing together.</p></article></div>
+  </div>
+</section>
+<section class="bottom-cta"><div><span class="eyebrow">Start with what you know</span><h2>Your next exchange begins with one skill.</h2></div><a class="btn btn-primary" href="{% if user %}{% url 'skills' %}{% else %}{% url 'register' %}{% endif %}">Get started <span aria-hidden="true">→</span></a></section>
+{% endblock %}

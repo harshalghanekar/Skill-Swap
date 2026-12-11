@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<section class="app-page">
+  <header class="page-heading"><div><span class="eyebrow">KEEP THE CONVERSATION GOING</span><h1>Your messages.</h1><p>Talk with members after an exchange is accepted.</p></div></header>
+  <div class="message-shell">
+    <aside class="message-sidebar"><div class="message-sidebar-head"><span class="eyebrow">EXCHANGE CHATS</span><span class="count-pill">{{ exchanges|length }}</span></div>
+      {% for exchange in exchanges %}<a class="conversation-link {% if selected.id == exchange.id %}is-selected{% endif %}" href="{% url 'message_thread' exchange.id %}"><span class="conversation-avatar">{{ exchange.other.username|first|upper }}</span><span class="conversation-meta"><b>{{ exchange.other.full_name|default:exchange.other.username }}</b><small>{{ exchange.requested_skill }} ↔ {{ exchange.offered_skill }}</small>{% if exchange.latest_message %}<small class="conversation-preview">{{ exchange.latest_message.text|truncatechars:48 }}</small>{% else %}<small class="conversation-preview">Start the conversation</small>{% endif %}</span><span class="conversation-arrow">›</span></a>
+      {% empty %}<div class="message-empty-side"><span class="empty-icon">✉</span><b>No conversations yet</b><p>Messages open after a member accepts an exchange request.</p><a href="{% url 'requests' %}">View exchanges →</a></div>{% endfor %}
+    </aside>
+    <section class="message-thread">
+      {% if selected %}<header class="thread-header"><span class="conversation-avatar">{{ selected.other.username|first|upper }}</span><div><b>{{ selected.other.full_name|default:selected.other.username }}</b><small>{{ selected.requested_skill }} ↔ {{ selected.offered_skill }}</small></div><a href="{% url 'requests' %}" class="thread-exchange-link">View exchange</a></header>
+        <div class="thread-messages">{% for message in conversation %}<div class="message-bubble-row {% if message.mine %}mine{% endif %}"><div class="message-bubble"><p>{{ message.text }}</p><small>{% if not message.mine %}{{ message.author }} · {% endif %}{{ message.created_at|date:'M j · g:i A' }}</small></div></div>{% empty %}<div class="thread-empty"><span class="empty-icon">✦</span><h2>Start with a friendly hello.</h2><p>Introduce yourself and work out what you’d like to learn together.</p></div>{% endfor %}</div>
+        <form method="post" class="message-compose">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<label class="visually-hidden" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}{% endfor %}<button class="btn btn-primary" aria-label="Send message">Send <span>→</span></button></form>
+      {% else %}<div class="thread-placeholder"><span class="empty-icon">✉</span><h2>Your exchange conversations</h2><p>Once an exchange is accepted, use this space to coordinate details and keep learning together.</p><a class="btn btn-outline-primary" href="{% url 'discover' %}">Explore skills</a></div>{% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

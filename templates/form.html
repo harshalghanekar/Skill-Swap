@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% if title == 'Sign in' or title == 'Create your account' %}
+<section class="auth-layout">
+  <aside class="auth-aside">
+    <a href="{% url 'home' %}" class="auth-brand">Skill<span>Swap</span></a>
+    {% if title == 'Sign in' %}
+      <div class="auth-aside-copy"><span class="eyebrow">Good to have you back</span><h1>Your next idea is waiting.</h1><p>Pick up where you left off. Your next exchange could teach you something you didn’t expect.</p></div>
+      <div class="aside-quote"><span>“</span><p>Everyone knows something worth sharing.</p><small>THE SKILLSWAP WAY</small></div>
+    {% else %}
+      <div class="auth-aside-copy"><span class="eyebrow">Learn by sharing</span><h1>Make room for a new skill.</h1><p>Meet people who are ready to swap knowledge, practice something new and learn together.</p></div>
+      <div class="aside-benefits"><div><i>✓</i><span>List skills you can teach and want to learn</span></div><div><i>✓</i><span>Find people and potential skill matches</span></div><div><i>✓</i><span>Plan sessions at your own pace</span></div></div>
+    {% endif %}
+    <a href="{% url 'about' %}" class="aside-link">A little about SkillSwap <span>↗</span></a>
+  </aside>
+  <div class="auth-main">
+    <div class="auth-form-head"><span class="eyebrow">{% if title == 'Sign in' %}MEMBER SIGN IN{% else %}YOUR SKILL JOURNEY STARTS HERE{% endif %}</span><h2>{% if title == 'Sign in' %}Welcome back{% else %}Create your account{% endif %}</h2><p>{% if title == 'Sign in' %}Sign in to discover your next exchange.{% else %}A few details, then you’re ready to meet your next match.{% endif %}</p></div>
+    <form method="post" enctype="multipart/form-data" class="auth-form">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}<div class="auth-field"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}
+      {% if title == 'Sign in' %}<div class="auth-options"><span>Good to see you again.</span><span>🔒 Secure sign in</span></div>{% endif %}
+      <button class="btn btn-primary auth-submit">{% if title == 'Sign in' %}Sign in to SkillSwap <span>→</span>{% else %}Create my account <span>→</span>{% endif %}</button>
+    </form>
+    <div class="auth-switch">{% if title == 'Sign in' %}New to SkillSwap? <a href="{% url 'register' %}">Create an account</a>{% else %}Already have an account? <a href="{% url 'login' %}">Sign in</a>{% endif %}</div>
+    <p class="auth-legal">By continuing, you agree to use SkillSwap respectfully and keep exchanges community-minded.</p>
+  </div>
+</section>
+{% else %}
+<div class="form-wrap panel"><span class="eyebrow">SkillSwap</span><h1 class="h2 mt-2">{{ title }}</h1><form method="post" enctype="multipart/form-data" class="mt-4">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-primary">Save and continue</button></form></div>
+{% endif %}
+{% endblock %}

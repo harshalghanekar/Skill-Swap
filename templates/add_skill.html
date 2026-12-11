@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Add Skills{% endblock %}
+{% block content %}
+<section class="app-page add-skill-page">
+  <header class="page-heading"><div><span class="eyebrow">YOUR SKILL PROFILE</span><h1>Add Skills</h1><p>Add a skill you can share or one you want to learn. It will appear on your profile after saving.</p></div></header>
+  <div class="add-skill-layout">
+    <aside class="add-skill-aside"><span class="add-skill-aside-icon">✦</span><span class="eyebrow">MAKE YOUR PROFILE FINDABLE</span><h2>Tell the community what’s next for you.</h2><p>Choose a clear skill name and add a short description so other members know what you can teach or want to practice.</p><div class="add-skill-aside-note"><b>One step at a time</b><span>Your skill will be saved to your profile and can be edited later.</span></div></aside>
+    <section class="content-card add-skill-form-card">
+      <div class="section-card-heading"><div><span class="eyebrow">NEW PROFILE SKILL</span><h2>Skill details</h2></div><span class="heading-spark">＋</span></div>
+      <form method="post" action="{% url 'add_skill' %}" class="add-skill-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-row"><label for="{{ form.name.id_for_label }}">Skill name</label>{{ form.name }}{% for error in form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="form-row"><label for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}{% for error in form.category.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="form-row"><label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}<small class="field-help">Describe what you can teach or what you hope to learn.</small>{% for error in form.description.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="add-skill-form-row"><div class="form-row"><label for="{{ form.kind.id_for_label }}">Skill type</label>{{ form.kind }}{% for error in form.kind.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div><div class="form-row"><label for="{{ form.level.id_for_label }}">Experience level</label>{{ form.level }}{% for error in form.level.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div></div>
+        <div class="add-skill-form-actions"><a class="btn btn-outline-primary" href="{% url 'profile' %}">Back to Profile</a><button class="btn btn-primary" type="submit">Save Skill <span>→</span></button></div>
+      </form>
+    </section>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Manage your skills{% endblock %}
+{% block content %}
+<section class="app-page">
+  <header class="page-heading"><div><span class="eyebrow">YOUR SKILL PROFILE</span><h1>Manage your skills</h1><p>Your skills appear on your profile and help other members find you.</p></div><div class="skills-page-actions"><a class="btn btn-outline-primary" href="{% url 'profile' %}">Back to profile</a><a class="btn btn-primary" href="{% url 'add_skill' %}">Add New Skill <span>＋</span></a></div></header>
+  <div class="skill-list-head"><div><span class="eyebrow">YOUR SKILLS</span><h2>Skills on your profile</h2></div><span class="count-pill">{{ skills|length }} total</span></div>
+  <div class="row g-3">
+    {% for skill in skills %}<div class="col-md-6 col-xl-4"><article class="skill-tile"><div class="skill-tile-top"><span class="skill-kind {% if skill.kind == 'teach' %}kind-teach{% else %}kind-learn{% endif %}">{% if skill.kind == 'teach' %}I CAN TEACH{% else %}I WANT TO LEARN{% endif %}</span>{% if skill.level %}<span class="skill-level">{{ skill.level }}</span>{% endif %}</div><h3>{{ skill.name }}</h3><p>{{ skill.description|default:'No description provided yet.' }}</p><div class="skill-tile-bottom"><span>{{ skill.category|default:'General' }}</span><div><a href="{% url 'edit_skill' skill.id %}" aria-label="Edit {{ skill.name }}">Edit</a><form method="post" action="{% url 'delete_skill' skill.id %}" onsubmit="return confirm('Remove this skill from your profile?')">{% csrf_token %}<button aria-label="Delete {{ skill.name }}">Remove</button></form></div></div></article></div>
+    {% empty %}<div class="col-12"><div class="empty-state compact-empty"><span class="empty-icon">✦</span><h3>No skills added yet</h3><p>Click Add New Skill to get started.</p><a class="btn btn-primary" href="{% url 'add_skill' %}">Add New Skill <span>＋</span></a></div></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
