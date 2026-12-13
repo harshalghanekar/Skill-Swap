@@ -1,0 +1,40 @@
+:root {
+  --ink: #172554;
+  --blue: #4f46e5;
+  --purple: #7c3aed;
+  --teal: #0f766e;
+  --accent: #2dd4bf;
+  --paper: #f1f0fa;
+  --surface: #fcfbff;
+  --surface-soft: #f5f3fc;
+  --line: #e1dff0;
+}
+body {
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image: radial-gradient(ellipse at 92% 0%, #dcd9ffad 0, transparent 35rem), radial-gradient(ellipse at 0% 22%, #d9f4ecb8 0, transparent 32rem);
+  color: var(--ink);
+}
+.topbar { background: linear-gradient(105deg, #172554, #292c65 66%, #43358b); box-shadow: 0 5px 22px #17255420; }
+.navbar-brand span { color: var(--accent); }
+.navbar .nav-link { transition: color .18s ease; }
+.navbar .nav-link:hover,.navbar .nav-link:focus-visible { color: var(--accent); }
+.eyebrow,.step { color: var(--blue); }
+.btn { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
+.btn-primary { border-color: var(--blue); background: linear-gradient(125deg, var(--blue), var(--purple)); box-shadow: 0 5px 15px #4f46e526; }
+.btn-primary:hover,.btn-primary:focus-visible { border-color: #4338ca; background: linear-gradient(125deg, #4338ca, #6d28d9); box-shadow: 0 8px 20px #4f46e538; transform: translateY(-1px); }
+.btn-outline-primary { border-color: #cbc9f3; color: #4338a8; }
+.btn-outline-primary:hover,.btn-outline-primary:focus-visible { border-color: var(--blue); background: #efefff; color: #3730a3; }
+.form-control:focus,.form-select:focus,textarea:focus { border-color: #7c7ae8 !important; box-shadow: 0 0 0 .22rem #4f46e522 !important; }
+.content-card,.member-card,.skill-tile,.search-panel,.match-card,.panel,.stat,.empty-state,.exchange-card,.schedule-empty,.card,.dropdown-menu,.modal-content { border-color: var(--line); background-color: var(--surface); box-shadow: 0 10px 30px #26345b0b; }
+.profile-skill-card,.profile-skill,.skill-tile { background-color: var(--surface-soft); }
+.hero { background: linear-gradient(125deg, #e9e8ff, #f3ebff 60%, #def7ef); border-color: #dcdcf2; }
+.profile-cover { background: linear-gradient(115deg, #172554, #43358b 60%, #0f766e); }
+.match-pill { background: #e3f7f2; color: #0f766e; }
+.search-symbol,.empty-icon { background: #eeefff; color: #4f46e5; }
+.progress-bar { background: linear-gradient(90deg, var(--blue), var(--purple), var(--teal)); }
+.discover-page .member-card { border-radius: 19px; }
+.member-card:hover,.skill-tile:hover { border-color: #d8d8f3; }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

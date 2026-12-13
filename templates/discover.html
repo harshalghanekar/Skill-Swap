@@ -3,7 +3,7 @@
 {% block content %}
 <section class="app-page discover-page">
   <header class="page-heading discover-heading">
-    <div><span class="eyebrow">THE COMMUNITY</span><h1>Find your next skill match.</h1><p>Search what you want to learn. Results include members who listed a skill under “I can teach.”</p></div>
+    <div><span class="eyebrow">THE COMMUNITY</span><h1>Find a teacher for your next skill.</h1><p>Search what you want to learn. We’ll suggest one teacher at a time, with exact skill matches first.</p></div>
     <a class="btn btn-outline-primary" href="{% url 'skills' %}">List a skill <span>＋</span></a>
   </header>
 
@@ -25,14 +25,15 @@
     <div id="search-loading" class="search-loading" role="status" aria-live="polite" hidden><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Searching teaching skills…</div>
   </form>
 
-  <div class="results-heading"><div><span class="eyebrow">SKILL PROVIDERS</span><h2>People ready to share</h2></div><span class="results-note">{{ results|length }} provider{{ results|length|pluralize }}</span></div>
+  <div class="results-heading"><div><span class="eyebrow">SKILL PROVIDERS</span><h2>Suggested teachers</h2></div><span class="results-note">{{ total_matches }} teacher{{ total_matches|pluralize }} found</span></div>
+  {% if total_matches > 1 %}<nav class="match-pagination" aria-label="Teacher matches"><a class="btn btn-outline-primary {% if match_number <= 1 %}disabled{% endif %}" {% if match_number > 1 %}href="?q={{ q|urlencode }}&amp;category={{ category|urlencode }}&amp;match={{ previous_match }}"{% else %}aria-disabled="true" tabindex="-1"{% endif %}>← Previous teacher</a><span>Teacher {{ match_number }} of {{ total_matches }}</span><a class="btn btn-outline-primary" href="?q={{ q|urlencode }}&amp;category={{ category|urlencode }}&amp;match={{ next_match }}">Next teacher →</a></nav>{% endif %}
   <div class="row g-3">
     {% for result in results %}
-    <div class="col-md-6 col-xl-4"><article class="member-card">
+    <div class="col-md-8 col-xl-7 mx-auto"><article class="member-card">
       <div class="member-card-head">
         {% if result.owner.photo %}<img class="member-avatar member-avatar-photo" src="{{ result.owner.photo }}" alt="{{ result.owner.full_name|default:result.owner.username }}’s profile picture">{% else %}<div class="member-avatar" aria-hidden="true">{{ result.owner.username|first|upper }}</div>{% endif %}
         <div class="member-info"><h3>{{ result.owner.full_name|default:result.owner.username }}</h3><span>@{{ result.owner.username }}{% if result.owner.city %} · {{ result.owner.city }}{% endif %}</span>{% if result.owner.is_demo %}<span class="demo-label">DEMO PROFILE</span>{% endif %}{% if result.is_self %}<span class="provider-self-label">YOUR LISTING</span>{% endif %}</div>
-        {% if result.reciprocal %}<span class="match-pill"><i>↔</i> Good match</span>{% endif %}
+        {% if result.reciprocal %}<span class="match-pill"><i>↔</i> Skill fit</span>{% elif q and match_number == 1 %}<span class="match-pill">Top teacher</span>{% endif %}
       </div>
       <div class="member-skills"><small class="mini-label">CAN TEACH</small>
         {% for skill in result.skills %}<article class="discover-skill">
@@ -47,6 +48,7 @@
     <div class="col-12"><div class="empty-state discover-empty"><span class="empty-icon" aria-hidden="true">⌕</span><h3>{% if has_filters %}No teaching skills found{% else %}No teaching listings yet{% endif %}</h3><p>{% if has_filters %}No active provider matched “{{ q|default:category }}”. Search checks skill names, categories, and descriptions. Try a shorter keyword or clear your filters.{% else %}When members list skills under “I can teach,” they’ll appear here.{% endif %}</p><a class="btn btn-outline-primary" href="{% url 'discover' %}">Clear filters</a></div></div>
     {% endfor %}
   </div>
+  {% if total_matches > 1 %}<nav class="match-pagination match-pagination-bottom" aria-label="Teacher matches"><a class="btn btn-outline-primary {% if match_number <= 1 %}disabled{% endif %}" {% if match_number > 1 %}href="?q={{ q|urlencode }}&amp;category={{ category|urlencode }}&amp;match={{ previous_match }}"{% else %}aria-disabled="true" tabindex="-1"{% endif %}>← Previous teacher</a><span>Teacher {{ match_number }} of {{ total_matches }}</span><a class="btn btn-outline-primary" href="?q={{ q|urlencode }}&amp;category={{ category|urlencode }}&amp;match={{ next_match }}">Next teacher →</a></nav>{% endif %}
 </section>
 <script>
   document.getElementById("explore-search-form").addEventListener("submit", function () {

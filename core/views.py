@@ -93,10 +93,7 @@ def logout_view(request):
 @login_required
 def dashboard(request):
     u=current(request); d=db(); uid=u["_id"]
-    recent_skills=list(d.skills.find({"owner":uid}).sort("created_at",-1).limit(4)); [oidstr(x) for x in recent_skills]
-    notifications=list(d.notifications.find({"user_id":uid}).sort("created_at",-1).limit(5))
-    for n in notifications: oidstr(n)
-    return render(request,"dashboard.html",{"user":safe_profile(u),"teach":d.skills.count_documents({"owner":uid,"kind":"teach"}),"learn":d.skills.count_documents({"owner":uid,"kind":"learn"}),"incoming":d.exchange_requests.count_documents({"receiver":uid}),"outgoing":d.exchange_requests.count_documents({"sender":uid}),"pending":d.exchange_requests.count_documents({"$or":[{"receiver":uid},{"sender":uid}],"status":"Pending"}),"accepted":d.exchange_requests.count_documents({"$or":[{"receiver":uid},{"sender":uid}],"status":"Accepted"}),"completed":d.exchange_requests.count_documents({"$or":[{"receiver":uid},{"sender":uid}],"status":"Completed"}),"upcoming":d.learning_sessions.count_documents({"participants":uid,"status":"Scheduled","starts_at":{"$gte":datetime.now(timezone.utc)}}),"recent_skills":recent_skills,"notifications":notifications})
+    return render(request,"dashboard.html",{"user":safe_profile(u),"teach":d.skills.count_documents({"owner":uid,"kind":"teach"}),"learn":d.skills.count_documents({"owner":uid,"kind":"learn"}),"incoming":d.exchange_requests.count_documents({"receiver":uid}),"outgoing":d.exchange_requests.count_documents({"sender":uid}),"pending":d.exchange_requests.count_documents({"$or":[{"receiver":uid},{"sender":uid}],"status":"Pending"}),"accepted":d.exchange_requests.count_documents({"$or":[{"receiver":uid},{"sender":uid}],"status":"Accepted"}),"completed":d.exchange_requests.count_documents({"$or":[{"receiver":uid},{"sender":uid}],"status":"Completed"}),"upcoming":d.learning_sessions.count_documents({"participants":uid,"status":"Scheduled","starts_at":{"$gte":datetime.now(timezone.utc)}})})
 @login_required
 def profile(request):
     if request.method!="GET": return HttpResponseNotAllowed(["GET"])
@@ -244,8 +241,17 @@ def discover(request):
         item["reciprocal"] |= bool(provider_wants.get(owner_key,set()) & my_teach_keys)
 
     categories=sorted({value.strip() for value in d.skills.distinct("category",{"kind":"teach"}) if isinstance(value,str) and value.strip()},key=str.casefold)
-    results=sorted(grouped.values(),key=lambda item:(not item["reciprocal"],(item["owner"].get("full_name") or item["owner"].get("username") or "").casefold()))
-    return render(request,"discover.html",{"user":safe_profile(u),"results":results,"q":query,"category":category,"categories":categories,"has_filters":bool(query or category)})
+    query_key=" ".join(query.casefold().split())
+    def result_rank(item):
+        exact_name=bool(query_key and any(" ".join((skill.get("name") or "").casefold().split())==query_key for skill in item["skills"]))
+        return (not exact_name,not item["reciprocal"],(item["owner"].get("full_name") or item["owner"].get("username") or "").casefold())
+    results=sorted(grouped.values(),key=result_rank)
+    total_matches=len(results)
+    try: match_number=max(1,int(request.GET.get("match","1")))
+    except (TypeError,ValueError): match_number=1
+    if total_matches: match_number=min(match_number,total_matches)
+    visible_results=results[match_number-1:match_number] if total_matches else []
+    return render(request,"discover.html",{"user":safe_profile(u),"results":visible_results,"q":query,"category":category,"categories":categories,"has_filters":bool(query or category),"total_matches":total_matches,"match_number":match_number,"previous_match":match_number-1,"next_match":match_number+1})
 @login_required
 def send_request(request,user_id):
     u=current(request); receiver=_find_visible_provider(oid(user_id))

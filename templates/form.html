@@ -10,12 +10,12 @@
       <div class="aside-quote"><span>“</span><p>Everyone knows something worth sharing.</p><small>THE SKILLSWAP WAY</small></div>
     {% else %}
       <div class="auth-aside-copy"><span class="eyebrow">Learn by sharing</span><h1>Make room for a new skill.</h1><p>Meet people who are ready to swap knowledge, practice something new and learn together.</p></div>
-      <div class="aside-benefits"><div><i>✓</i><span>List skills you can teach and want to learn</span></div><div><i>✓</i><span>Find people and potential skill matches</span></div><div><i>✓</i><span>Plan sessions at your own pace</span></div></div>
+      <div class="aside-benefits"><div><i>✓</i><span>List skills you can teach and want to learn</span></div><div><i>✓</i><span>Find teachers who can help you learn</span></div><div><i>✓</i><span>Plan sessions at your own pace</span></div></div>
     {% endif %}
     <a href="{% url 'about' %}" class="aside-link">A little about SkillSwap <span>↗</span></a>
   </aside>
   <div class="auth-main">
-    <div class="auth-form-head"><span class="eyebrow">{% if title == 'Sign in' %}MEMBER SIGN IN{% else %}YOUR SKILL JOURNEY STARTS HERE{% endif %}</span><h2>{% if title == 'Sign in' %}Welcome back{% else %}Create your account{% endif %}</h2><p>{% if title == 'Sign in' %}Sign in to discover your next exchange.{% else %}A few details, then you’re ready to meet your next match.{% endif %}</p></div>
+    <div class="auth-form-head"><span class="eyebrow">{% if title == 'Sign in' %}MEMBER SIGN IN{% else %}YOUR SKILL JOURNEY STARTS HERE{% endif %}</span><h2>{% if title == 'Sign in' %}Welcome back{% else %}Create your account{% endif %}</h2><p>{% if title == 'Sign in' %}Sign in to discover your next exchange.{% else %}A few details, then you’re ready to find a skill mentor.{% endif %}</p></div>
     <form method="post" enctype="multipart/form-data" class="auth-form">{% csrf_token %}
       {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}<div class="auth-field"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}
