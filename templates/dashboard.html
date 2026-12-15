@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Your dashboard{% endblock %}
 {% block content %}
-<section class="app-page">
+<section class="app-page member-dashboard-page">
   <header class="page-heading dashboard-heading">
     <div><span class="eyebrow">YOUR LEARNING SPACE</span><h1>Welcome back, {{ user.full_name|default:user.username }}.</h1><p>Small steps and shared skills add up. Here’s where things stand.</p></div>
     <a class="btn btn-primary" href="{% url 'discover' %}">Find a Skill Mentor <span aria-hidden="true">→</span></a>
