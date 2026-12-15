@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Request membership{% endblock %}
+{% block content %}
+<section class="app-page member-request-page">
+  <header class="page-heading"><div><span class="eyebrow">JOIN THE COMMUNITY</span><h1>Request SkillSwap membership.</h1><p>Tell us a little about yourself. An administrator will review your request before an account is created.</p></div></header>
+  <div class="member-request-layout">
+    <aside class="member-request-aside"><span class="member-request-icon">✦</span><span class="eyebrow">A COMMUNITY FOR SHARING</span><h2>Learn from people who enjoy teaching.</h2><p>Once your request is approved, sign in with the username or email and password you provide here.</p><div class="member-request-note"><b>Your password stays private</b><span>It is stored as a secure hash and is never shown on the admin dashboard.</span></div></aside>
+    <section class="content-card member-request-form-card"><div class="section-card-heading"><div><span class="eyebrow">MEMBERSHIP REQUEST</span><h2>Your details</h2></div></div>
+      <form method="post" action="{% url 'request_membership' %}" class="member-request-form">{% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}<div class="form-row"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+        <div class="member-request-actions"><a class="btn btn-outline-primary" href="{% url 'login' %}">Back to sign in</a><button class="btn btn-primary" type="submit">Send membership request <span aria-hidden="true">→</span></button></div>
+      </form>
+    </section>
+  </div>
+</section>
+{% endblock %}

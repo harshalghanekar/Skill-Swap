@@ -1,0 +1,61 @@
+.exchange-request-page { max-width:1040px; }
+.exchange-request-back { display:inline-block; margin:0 0 1rem; color:#6556bd; font-size:.76rem; font-weight:700; text-decoration:none; }
+.exchange-request-back:hover,.exchange-profile-link:hover { color:#4539a0; }
+.exchange-request-heading { align-items:center; margin-bottom:1.15rem; }
+.exchange-request-heading h1 { margin:.45rem 0 .3rem; }
+.exchange-request-heading p { font-size:.85rem; }
+.exchange-request-mark { display:grid; place-items:center; width:54px; height:54px; flex:none; border:1px solid #e8e4fa; border-radius:17px; background:linear-gradient(145deg,#f3efff,#e9f8f4); color:#6553c1; font-size:1.6rem; }
+.exchange-request-layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr); align-items:start; gap:1rem; }
+.exchange-compose-card { padding:1.35rem; }
+.exchange-compose-heading { display:flex; align-items:center; gap:.72rem; margin-bottom:1.15rem; }
+.exchange-step-number { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:13px; background:#f0edff; color:#6654c1; font-size:.8rem; font-weight:800; }
+.exchange-compose-heading h2 { margin:.2rem 0; color:#303a53; font-size:1.12rem; font-weight:750; }
+.exchange-compose-heading p { margin:0; color:#858ea0; font-size:.7rem; }
+.exchange-compose-form { display:grid; gap:.6rem; }
+.exchange-choice-card { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:start; gap:.7rem; padding:.85rem; border:1px solid #e8e9f0; border-radius:13px; background:#fff; }
+.learn-choice { background:linear-gradient(110deg,#fbfaff,#fff); }
+.teach-choice { background:linear-gradient(110deg,#f8fcfa,#fff); }
+.exchange-choice-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; background:#f0edff; color:#6654c1; font-size:1rem; }
+.teach-choice .exchange-choice-icon { background:#e7f5ed; color:#428260; }
+.exchange-choice-card .form-row { display:grid; gap:.33rem; }
+.exchange-choice-card label,.exchange-message-field label { color:#4b566e; font-size:.72rem; font-weight:750; }
+.exchange-choice-card select,.exchange-message-field textarea { width:100%; min-height:43px; padding:.65rem .72rem; border:1px solid #dfe2eb; border-radius:9px; background:#fff; color:#303b52; font-size:.77rem; }
+.exchange-choice-card select:focus,.exchange-message-field textarea:focus { border-color:#8879d8; box-shadow:0 0 0 3px #7967d51b; outline:0; }
+.exchange-field-hint { color:#959cac; font-size:.64rem; line-height:1.45; }
+.exchange-between { display:flex; align-items:center; gap:.55rem; margin:-.1rem 0 -.1rem 1rem; color:#9ba1af; font-size:.56rem; font-weight:800; letter-spacing:.1em; }
+.exchange-between:before { width:1px; height:15px; background:#ddd9f2; content:""; }
+.exchange-between i { color:#7765cb; font-size:.85rem; font-style:normal; }
+.exchange-message-field { display:grid; gap:.34rem; margin-top:.25rem; }
+.exchange-message-field label span { margin-left:.25rem; color:#9ba1af; font-size:.6rem; font-weight:500; }
+.exchange-message-field textarea { min-height:95px; resize:vertical; }
+.exchange-form-alert { margin:0 0 .4rem; font-size:.75rem; }
+.exchange-no-skills { display:grid; gap:.25rem; padding:.75rem .85rem; border:1px solid #f0e4cf; border-radius:11px; background:#fffaf1; }
+.exchange-no-skills b { color:#765a2b; font-size:.73rem; }
+.exchange-no-skills>span { color:#8d8066; font-size:.65rem; line-height:1.45; }
+.exchange-no-skills a { margin-top:.15rem; color:#7055a4; font-size:.67rem; font-weight:750; text-decoration:none; }
+.exchange-compose-footer { display:flex; align-items:center; justify-content:space-between; gap:.8rem; margin-top:.3rem; padding-top:.85rem; border-top:1px solid #eef0f4; }
+.exchange-cancel-link { color:#858ea0; font-size:.72rem; font-weight:650; text-decoration:none; }
+.exchange-compose-footer .btn { min-height:42px; padding:.62rem .9rem; font-size:.72rem; }
+.exchange-compose-footer .btn:disabled { cursor:not-allowed; opacity:.55; }
+.exchange-preview-column { display:grid; gap:.8rem; }
+.exchange-teacher-card { padding:1.05rem; }
+.exchange-teacher-profile { display:flex; align-items:center; gap:.65rem; margin:.8rem 0 .55rem; }
+.exchange-teacher-avatar { display:grid; place-items:center; width:43px; height:43px; flex:none; border-radius:14px; background:#eeeaff; color:#6150bd; font-size:.96rem; font-weight:800; }
+.exchange-teacher-profile h2 { margin:0 0 .15rem; color:#303a53; font-size:.83rem; font-weight:740; }
+.exchange-teacher-profile>div>span { color:#9098a8; font-size:.64rem; }
+.exchange-teacher-bio { margin:.4rem 0 .65rem; color:#7d879a; font-size:.69rem; line-height:1.55; }
+.exchange-profile-link { color:#6251ba; font-size:.68rem; font-weight:750; text-decoration:none; }
+.exchange-preview-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:.45rem; }
+.exchange-preview-heading>span:last-child { display:grid; place-items:center; min-width:24px; height:22px; padding:0 .35rem; border-radius:20px; background:#f0edff; color:#6654c1; font-size:.61rem; font-weight:750; }
+.exchange-skill-list { display:grid; gap:.4rem; }
+.exchange-skill-preview { display:flex; align-items:center; gap:.55rem; padding:.62rem .7rem; border:1px solid #e9eaf1; border-radius:11px; background:#fff; }
+.exchange-skill-preview-icon { display:grid; place-items:center; width:28px; height:28px; border-radius:9px; background:#f2efff; color:#7562c9; font-size:.75rem; }
+.exchange-skill-preview>div { display:flex; min-width:0; flex-direction:column; gap:.1rem; }
+.exchange-skill-preview b { overflow:hidden; color:#46516a; font-size:.69rem; text-overflow:ellipsis; white-space:nowrap; }
+.exchange-skill-preview small { color:#969eac; font-size:.59rem; }
+.exchange-no-provider-skills { margin:0; padding:.65rem; border:1px dashed #e1e3eb; border-radius:10px; color:#8a92a2; font-size:.66rem; }
+.exchange-safety-note { display:flex; align-items:flex-start; gap:.55rem; padding:.75rem; border:1px solid #dfeee7; border-radius:12px; background:#f4fbf7; }
+.exchange-safety-note>span { display:grid; place-items:center; width:22px; height:22px; flex:none; border-radius:8px; background:#e4f4eb; color:#40805e; font-size:.68rem; font-weight:800; }
+.exchange-safety-note p { margin:0; color:#6e8678; font-size:.64rem; line-height:1.5; }
+@media(max-width:760px) { .exchange-request-layout { grid-template-columns:1fr; } .exchange-preview-column { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; } .exchange-safety-note { grid-column:1/-1; } }
+@media(max-width:520px) { .exchange-compose-card { padding:1rem; } .exchange-preview-column { grid-template-columns:1fr; } .exchange-safety-note { grid-column:auto; } .exchange-request-heading { align-items:flex-start; } .exchange-request-mark { width:43px; height:43px; border-radius:14px; } .exchange-compose-footer { align-items:stretch; flex-direction:column-reverse; } .exchange-compose-footer .btn { width:100%; } .exchange-cancel-link { text-align:center; } }

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Propose an exchange · SkillSwap{% endblock %}
+{% block content %}
+<section class="app-page exchange-request-page">
+  <a class="exchange-request-back" href="{% url 'public_profile' target.id %}">← Back to {{ target.full_name|default:target.username }}’s profile</a>
+  <header class="page-heading exchange-request-heading"><div><span class="eyebrow">START A SKILL EXCHANGE</span><h1>Propose a fair swap.</h1><p>Choose a skill you want to learn and something you can teach in return.</p></div><span class="exchange-request-mark">⇄</span></header>
+
+  <div class="exchange-request-layout">
+    <section class="content-card exchange-compose-card">
+      <div class="exchange-compose-heading"><span class="exchange-step-number">01</span><div><span class="eyebrow">YOUR PROPOSAL</span><h2>Build your exchange</h2><p>Both skills must be listed as skills you can teach.</p></div></div>
+      {% if form.non_field_errors %}<div class="alert alert-danger exchange-form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <form method="post" class="exchange-compose-form">{% csrf_token %}
+        <div class="exchange-choice-card learn-choice"><span class="exchange-choice-icon">↗</span><div class="form-row"><label for="{{ form.requested_skill.id_for_label }}">{{ form.requested_skill.label }}</label>{{ form.requested_skill }}<small class="exchange-field-hint">Pick a teaching skill from {{ target.full_name|default:target.username }}’s profile.</small>{% for error in form.requested_skill.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div></div>
+        <div class="exchange-between"><span>IN RETURN</span><i>⇄</i></div>
+        <div class="exchange-choice-card teach-choice"><span class="exchange-choice-icon">✦</span><div class="form-row"><label for="{{ form.offered_skill.id_for_label }}">{{ form.offered_skill.label }}</label>{{ form.offered_skill }}<small class="exchange-field-hint">Choose something you’re ready to teach.</small>{% for error in form.offered_skill.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div></div>
+        {% if not my_skills %}<div class="exchange-no-skills"><b>Add a teaching skill first</b><span>Your profile has no “I can teach” skills yet, so you can’t propose a swap.</span><a href="{% url 'skills' %}">Add a skill <span aria-hidden="true">→</span></a></div>{% endif %}
+        <div class="exchange-message-field form-row"><label for="{{ form.message.id_for_label }}">{{ form.message.label }} <span>Optional</span></label>{{ form.message }}<small class="exchange-field-hint">A short note helps the teacher understand your goals.</small>{% for error in form.message.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="exchange-compose-footer"><a href="{% url 'public_profile' target.id %}" class="exchange-cancel-link">Cancel</a><button class="btn btn-primary" type="submit"{% if not my_skills %} disabled{% endif %}>Send exchange request <span aria-hidden="true">→</span></button></div>
+      </form>
+    </section>
+
+    <aside class="exchange-preview-column">
+      <section class="content-card exchange-teacher-card"><span class="eyebrow">YOUR POTENTIAL TEACHER</span><div class="exchange-teacher-profile"><span class="exchange-teacher-avatar">{{ target.full_name|default:target.username|first|upper }}</span><div><h2>{{ target.full_name|default:target.username }}</h2><span>@{{ target.username }}{% if target.city %} · {{ target.city }}{% endif %}</span></div></div>{% if target.bio %}<p class="exchange-teacher-bio">{{ target.bio }}</p>{% endif %}<a href="{% url 'public_profile' target.id %}" class="exchange-profile-link">View profile <span aria-hidden="true">↗</span></a></section>
+      <section class="exchange-skills-preview"><div class="exchange-preview-heading"><span class="eyebrow">SKILLS THEY CAN TEACH</span><span>{{ target_skills|length }}</span></div><div class="exchange-skill-list">{% for skill in target_skills %}<article class="exchange-skill-preview"><span class="exchange-skill-preview-icon">✦</span><div><b>{{ skill.name }}</b><small>{{ skill.category|default:'Skill' }}{% if skill.level %} · {{ skill.level }}{% endif %}</small></div></article>{% empty %}<p class="exchange-no-provider-skills">No teaching skills are currently listed.</p>{% endfor %}</div></section>
+      <div class="exchange-safety-note"><span>✓</span><p>You’ll coordinate the time and format together after your request is accepted.</p></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

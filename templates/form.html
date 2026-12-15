@@ -15,14 +15,14 @@
     <a href="{% url 'about' %}" class="aside-link">A little about SkillSwap <span>↗</span></a>
   </aside>
   <div class="auth-main">
-    <div class="auth-form-head"><span class="eyebrow">{% if title == 'Sign in' %}MEMBER SIGN IN{% else %}YOUR SKILL JOURNEY STARTS HERE{% endif %}</span><h2>{% if title == 'Sign in' %}Welcome back{% else %}Create your account{% endif %}</h2><p>{% if title == 'Sign in' %}Sign in to discover your next exchange.{% else %}A few details, then you’re ready to find a skill mentor.{% endif %}</p></div>
+    <div class="auth-form-head"><span class="eyebrow">{% if title == 'Sign in' %}MEMBER SIGN IN{% else %}YOUR SKILL JOURNEY STARTS HERE{% endif %}</span><h2>{% if title == 'Sign in' %}Member sign in{% else %}Create your account{% endif %}</h2><p>{% if title == 'Sign in' %}Sign in to discover your next exchange. Administrators use the separate admin sign-in page.{% else %}A few details, then you’re ready to find a skill mentor.{% endif %}</p></div>
     <form method="post" enctype="multipart/form-data" class="auth-form">{% csrf_token %}
       {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}<div class="auth-field"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}
       {% if title == 'Sign in' %}<div class="auth-options"><span>Good to see you again.</span><span>🔒 Secure sign in</span></div>{% endif %}
       <button class="btn btn-primary auth-submit">{% if title == 'Sign in' %}Sign in to SkillSwap <span>→</span>{% else %}Create my account <span>→</span>{% endif %}</button>
     </form>
-    <div class="auth-switch">{% if title == 'Sign in' %}New to SkillSwap? <a href="{% url 'register' %}">Create an account</a>{% else %}Already have an account? <a href="{% url 'login' %}">Sign in</a>{% endif %}</div>
+    <div class="auth-switch">{% if title == 'Sign in' %}New to SkillSwap? <a href="{% url 'register' %}">Create an account</a> · <a href="{% url 'request_membership' %}">Request approval</a><br><span>Administrator?</span> <a href="{% url 'admin_login' %}">Admin sign in</a>{% else %}Already have an account? <a href="{% url 'login' %}">Sign in</a> · <a href="{% url 'request_membership' %}">Request approval</a>{% endif %}</div>
     <p class="auth-legal">By continuing, you agree to use SkillSwap respectfully and keep exchanges community-minded.</p>
   </div>
 </section>

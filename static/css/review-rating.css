@@ -1,0 +1,10 @@
+.rating-control { min-width:0; margin:0; padding:0; border:0; }
+.rating-control legend { float:none; width:auto; margin:0 0 .35rem; color:#59647a; font-size:.74rem; font-weight:650; }
+.rating-stars { display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; width:max-content; }
+.rating-radio { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; clip-path:inset(50%); }
+.rating-stars label { margin:0; padding:0 .09rem; color:#d5d8e1; cursor:pointer; font-size:2rem; line-height:1.2; transition:color .14s,transform .14s; }
+.rating-stars label:hover,.rating-stars label:hover~label,.rating-radio:checked~label { color:#e5a62e; }
+.rating-stars label:hover { transform:scale(1.12); }
+.rating-radio:focus-visible+label { border-radius:5px; outline:2px solid #7665ce; outline-offset:2px; }
+.rating-control .field-error { display:block; margin-top:.35rem; color:#b5444c; font-size:.69rem; }
+.review-content-head small { display:block; }

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Admin sign in{% endblock %}
+{% block content %}
+<section class="admin-auth-page">
+  <aside class="admin-auth-intro">
+    <a href="{% url 'home' %}" class="admin-auth-brand">Skill<span>Swap</span></a>
+    <div class="admin-auth-copy"><span class="eyebrow">ADMINISTRATOR ACCESS</span><h1>Welcome to your workspace.</h1><p>Sign in with an active administrator account to manage SkillSwap community activity.</p></div>
+    <div class="admin-auth-tools"><div><span>01</span><b>Manage accounts</b><small>Search members and suspend or reactivate accounts.</small></div><div><span>02</span><b>Monitor activity</b><small>Review skill counts and recent exchange requests.</small></div></div>
+  </aside>
+  <section class="content-card admin-auth-card">
+    <span class="eyebrow">SECURE SIGN IN</span><h2>Admin sign in</h2><p>Use your administrator username or email.</p>
+    <form method="post" action="{% url 'admin_login' %}" class="admin-auth-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-row"><label for="{{ form.identifier.id_for_label }}">Email or username</label>{{ form.identifier }}{% for error in form.identifier.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      <div class="form-row"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}{% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      <button class="btn btn-primary w-100" type="submit">Sign in to admin <span aria-hidden="true">→</span></button>
+    </form>
+    <a class="admin-member-login" href="{% url 'login' %}">Member sign in</a>
+  </section>
+</section>
+{% endblock %}

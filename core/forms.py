@@ -14,6 +14,23 @@ class RegistrationForm(forms.Form):
 
 class LoginForm(forms.Form):
     identifier=forms.CharField(label="Email or username"); password=forms.CharField(widget=forms.PasswordInput)
+
+class MemberRequestForm(forms.Form):
+    full_name=forms.CharField(max_length=100,label="Full name")
+    username=forms.RegexField(r"^[A-Za-z0-9_.-]{3,30}$",max_length=30,error_messages={"invalid":"Use 3–30 letters, digits, dots, underscores or hyphens."})
+    email=forms.EmailField(max_length=254)
+    city=forms.CharField(max_length=80)
+    reason=forms.CharField(max_length=500,label="Why would you like to join?",widget=forms.Textarea)
+    password=forms.CharField(min_length=10,widget=forms.PasswordInput)
+    confirm_password=forms.CharField(label="Confirm password",widget=forms.PasswordInput)
+    def clean(self):
+        data=super().clean()
+        if data.get("password") and data.get("password")!=data.get("confirm_password"):
+            self.add_error("confirm_password","Passwords do not match.")
+        if data.get("username"): data["username_key"]=data["username"].strip().lower()
+        if data.get("email"): data["email_key"]=data["email"].strip().lower()
+        return data
+
 class HttpHttpsURLField(forms.URLField):
     default_validators=[URLValidator(schemes=["http","https"])]
 class PasswordChangeForm(forms.Form):
@@ -36,7 +53,9 @@ class AddSkillForm(SkillForm):
     description=forms.CharField(max_length=400, widget=forms.Textarea)
 
 class ExchangeForm(forms.Form):
-    requested_skill=forms.CharField(max_length=80); offered_skill=forms.CharField(max_length=80); message=forms.CharField(max_length=500, required=False, widget=forms.Textarea)
+    requested_skill=forms.ChoiceField(label="Skill you want to learn",choices=())
+    offered_skill=forms.ChoiceField(label="Skill you can teach in return",choices=())
+    message=forms.CharField(label="Message to the teacher",max_length=500,required=False,widget=forms.Textarea(attrs={"rows":4,"placeholder":"Introduce yourself and share what you hope to learn."}))
 
 class SessionForm(forms.Form):
     starts_at=forms.DateTimeField(label="Date and time",widget=forms.DateTimeInput(attrs={"type":"datetime-local"}, format="%Y-%m-%dT%H:%M"), input_formats=["%Y-%m-%dT%H:%M"])
