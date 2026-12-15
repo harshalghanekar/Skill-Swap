@@ -22,7 +22,7 @@
       {% if title == 'Sign in' %}<div class="auth-options"><span>Good to see you again.</span><span>🔒 Secure sign in</span></div>{% endif %}
       <button class="btn btn-primary auth-submit">{% if title == 'Sign in' %}Sign in to SkillSwap <span>→</span>{% else %}Create my account <span>→</span>{% endif %}</button>
     </form>
-    <div class="auth-switch">{% if title == 'Sign in' %}New to SkillSwap? <a href="{% url 'register' %}">Create an account</a> · <a href="{% url 'request_membership' %}">Request approval</a><br><span>Administrator?</span> <a href="{% url 'admin_login' %}">Admin sign in</a>{% else %}Already have an account? <a href="{% url 'login' %}">Sign in</a> · <a href="{% url 'request_membership' %}">Request approval</a>{% endif %}</div>
+    <div class="auth-switch">{% if title == 'Sign in' %}New to SkillSwap? <a href="{% url 'register' %}">Create an account</a><br><span>Administrator?</span> <a href="{% url 'admin_login' %}">Admin sign in</a>{% else %}Already have an account? <a href="{% url 'login' %}">Sign in</a>{% endif %}</div>
     <p class="auth-legal">By continuing, you agree to use SkillSwap respectfully and keep exchanges community-minded.</p>
   </div>
 </section>

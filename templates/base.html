@@ -19,7 +19,6 @@
   <link rel="stylesheet" href="{% static 'css/meet.css' %}">
   <link rel="stylesheet" href="{% static 'css/admin-login.css' %}">
   <link rel="stylesheet" href="{% static 'css/admin-workspace.css' %}">
-  <link rel="stylesheet" href="{% static 'css/member-request.css' %}">
   <link rel="stylesheet" href="{% static 'css/exchange-request.css' %}">
   <link rel="stylesheet" href="{% static 'css/review-rating.css' %}">
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
@@ -34,7 +33,7 @@
       {% if user.is_admin %}<a class="nav-link" href="{% url 'admin_dashboard' %}">Admin workspace</a><a class="nav-link" href="{% url 'home' %}">View site</a>{% else %}<a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a><a class="nav-link" href="{% url 'discover' %}">Explore</a><a class="nav-link" href="{% url 'skills' %}">My skills</a><a class="nav-link" href="{% url 'requests' %}">Exchanges</a><a class="nav-link" href="{% url 'messages' %}">Messages</a><a class="nav-link" href="{% url 'sessions' %}">Sessions</a><a class="nav-link" href="{% url 'reviews' %}">Reviews</a><a class="nav-link" href="{% url 'profile' %}">Profile</a><a class="nav-link" href="{% url 'settings' %}">Settings</a>{% endif %}
       <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-light ms-lg-2">Sign out</button></form>
       {% else %}
-      <a class="nav-link" href="{% url 'about' %}">About</a><a class="nav-link" href="{% url 'reviews' %}">Community reviews</a><a class="nav-link" href="{% url 'login' %}">Member sign in</a><a class="nav-link" href="{% url 'request_membership' %}">Request membership</a><a class="nav-link" href="{% url 'admin_login' %}">Admin sign in</a><a class="btn btn-sm btn-light ms-lg-2" href="{% url 'register' %}">Create member account</a>
+      <a class="nav-link" href="{% url 'about' %}">About</a><a class="nav-link" href="{% url 'reviews' %}">Community reviews</a><a class="nav-link" href="{% url 'login' %}">Member sign in</a><a class="nav-link" href="{% url 'admin_login' %}">Admin sign in</a><a class="btn btn-sm btn-light ms-lg-2" href="{% url 'register' %}">Create member account</a>
       {% endif %}
     </div></div>
   </div>

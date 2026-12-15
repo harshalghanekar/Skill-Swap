@@ -1,5 +1,0 @@
-{% extends 'base.html' %}
-{% block title %}Request received{% endblock %}
-{% block content %}
-<section class="app-page member-request-received"><div class="content-card member-request-confirmation"><span class="member-request-icon">✓</span><span class="eyebrow">REQUEST SENT</span><h1>Your membership request is waiting for review.</h1><p>An administrator will review the details. SkillSwap does not send approval emails yet, so try signing in with your chosen username or email after an administrator approves your request.</p><a class="btn btn-primary" href="{% url 'login' %}">Go to sign in <span aria-hidden="true">→</span></a></div></section>
-{% endblock %}

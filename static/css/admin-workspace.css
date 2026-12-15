@@ -8,30 +8,7 @@
 .member-management-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin:0 0 .8rem; }
 .member-management-heading h2 { margin:.35rem 0 .25rem; color:#303a53; font-size:1.2rem; font-weight:740; letter-spacing:-.03em; }
 .member-management-heading p { margin:0; color:#858ea0; font-size:.75rem; }
-.member-management-grid { display:grid; grid-template-columns:1fr; gap:1rem; }
-.member-management-grid>.content-card { min-width:0; margin:0; padding:1.1rem 1.2rem; }
-.admin-membership-card { border-color:#e7e5f3; }
-.admin-membership-card .admin-section-heading { margin-bottom:.6rem; }
-.request-icon { background:#fff2e7; color:#b66c44; }
-.membership-request-list { display:grid; }
-.membership-request-row { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:start; gap:.8rem; padding:1rem 0; border-top:1px solid #eff0f5; }
-.membership-request-avatar { display:grid; place-items:center; width:40px; height:40px; border-radius:13px; background:#f0edff; color:#6654c1; font-size:.85rem; font-weight:800; }
-.membership-request-details { min-width:0; }
-.membership-request-title { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
-.membership-request-title h3 { margin:0; color:#344058; font-size:.82rem; font-weight:750; }
-.membership-request-title .status-pill { padding:.22rem .42rem; font-size:.58rem; }
-.membership-request-contact { display:flex; flex-wrap:wrap; gap:.35rem; margin:.28rem 0; color:#858ea0; font-size:.68rem; }
-.membership-request-contact a { color:#6152bb; text-decoration:none; }
-.membership-request-reason { max-width:650px; margin:.45rem 0; padding:.55rem .7rem; border-left:2px solid #d9d2f7; border-radius:0 8px 8px 0; background:#faf9ff; color:#687388; font-size:.7rem; line-height:1.55; white-space:pre-line; }
-.membership-request-details>small { color:#a0a6b2; font-size:.62rem; }
-.membership-request-actions { display:flex; gap:.4rem; }
-.membership-request-actions form { margin:0; }
-.membership-request-actions .btn { min-width:75px; padding:.43rem .65rem; font-size:.67rem; }
-.membership-empty { display:flex; flex-direction:column; align-items:center; gap:.25rem; padding:1.8rem 1rem; }
-.membership-empty>span { display:grid; place-items:center; width:36px; height:36px; margin-bottom:.2rem; border-radius:12px; background:#e8f6ef; color:#39815d; font-weight:800; }
-.membership-empty>b { color:#46516a; font-size:.78rem; }
-.membership-empty>small { color:#929aaa; font-size:.67rem; }
-.admin-add-card { overflow:hidden; border-color:#e5e6ef; }
+.admin-add-card { overflow:hidden; padding:1.1rem 1.2rem; border-color:#e5e6ef; }
 .admin-add-banner { display:flex; align-items:center; gap:.9rem; margin:-1.1rem -1.2rem 1.15rem; padding:1.05rem 1.2rem; border-bottom:1px solid #ebeaf4; background:linear-gradient(105deg,#f7f5ff 0%,#fbfbff 65%,#f1f8f7 100%); }
 .admin-add-banner-icon { display:grid; place-items:center; width:43px; height:43px; flex:none; border:1px solid #e5e0fb; border-radius:14px; background:#fff; color:#6653c4; font-size:1.45rem; box-shadow:0 3px 10px #41379a0b; }
 .admin-add-banner h2 { margin:.2rem 0; color:#303a53; font-size:1.05rem; font-weight:750; letter-spacing:-.025em; }
@@ -75,7 +52,7 @@
   .admin-form-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:560px) {
-  .member-management-grid>.content-card { padding:1rem; }
+  .admin-add-card { padding:1rem; }
   .member-management-heading { align-items:flex-start; flex-direction:column; }
   .admin-add-banner { margin:-1rem -1rem .9rem; padding:.9rem 1rem; }
   .admin-add-badge { display:none; }
@@ -83,15 +60,6 @@
   .admin-bio-field { grid-column:1; }
   .admin-add-footer { align-items:stretch; flex-direction:column; }
   .admin-add-footer .btn { width:100%; }
-}
-@media(max-width:700px) {
-  .membership-request-row { grid-template-columns:36px minmax(0,1fr); gap:.6rem; }
-  .membership-request-avatar { width:35px; height:35px; border-radius:11px; }
-  .membership-request-actions { grid-column:2; }
-}
-@media(max-width:420px) {
-  .membership-request-actions { flex-wrap:wrap; }
-  .membership-request-actions .btn { min-width:0; }
 }
 .admin-recent .section-card-heading { align-items:flex-start; margin-bottom:.8rem; }
 .admin-recent .section-card-heading h2 { margin:.35rem 0; }

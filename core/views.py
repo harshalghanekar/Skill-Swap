@@ -11,7 +11,7 @@ from django.http import Http404, HttpResponseForbidden, HttpResponseNotAllowed
 from django.shortcuts import render, redirect
 from django.utils import timezone as dj_timezone
 from database.mongodb import db, ensure_connection, ensure_indexes
-from .forms import RegistrationForm, LoginForm, MemberRequestForm, ProfileForm, SkillForm, AddSkillForm, ExchangeForm, SessionForm, ReviewForm, MessageForm, PasswordChangeForm, password_hash, password_valid
+from .forms import RegistrationForm, LoginForm, ProfileForm, SkillForm, AddSkillForm, ExchangeForm, SessionForm, ReviewForm, MessageForm, PasswordChangeForm, password_hash, password_valid
 
 def oid(value):
     try: return ObjectId(value)
@@ -75,26 +75,6 @@ def register(request):
             except PyMongoError: messages.error(request,"MongoDB is unavailable. Check MONGODB_URI and try again.")
     else: form=RegistrationForm()
     return render(request,"form.html",{"form":form,"title":"Create your account","user":safe_profile(current(request))})
-def request_membership(request):
-    if request.method=="POST":
-        form=MemberRequestForm(request.POST)
-        if form.is_valid():
-            data=form.cleaned_data; database=db()
-            try:
-                ensure_connection(); ensure_indexes()
-                existing=database.users.find_one({"$or":[{"username_key":data["username_key"]},{"email_key":data["email_key"]}]},{"_id":1})
-                if existing:
-                    form.add_error(None,"That username or email is already registered.")
-                else:
-                    database.membership_requests.insert_one({"full_name":data["full_name"].strip(),"username":data["username"].strip(),"username_key":data["username_key"],"email":data["email"].strip(),"email_key":data["email_key"],"city":data["city"].strip(),"reason":data["reason"].strip(),"password_hash":password_hash(data["password"]),"status":"Pending","created_at":datetime.now(timezone.utc)})
-                    messages.success(request,"Your membership request was sent to the SkillSwap admin.")
-                    return redirect("membership_request_received")
-            except DuplicateKeyError: form.add_error(None,"A request with that username or email is already waiting for review.")
-            except PyMongoError: form.add_error(None,"MongoDB is unavailable. Your request was not submitted.")
-    else: form=MemberRequestForm()
-    return render(request,"membership_request.html",{"form":form,"user":safe_profile(current(request))})
-def membership_request_received(request):
-    return render(request,"membership_request_received.html",{"user":safe_profile(current(request))})
 def login_view(request):
     signed_in=current(request)
     if signed_in:
@@ -458,8 +438,6 @@ def _admin_workspace_context(request,user_form=None):
         oidstr(skill)
         owner=d.users.find_one({"_id":skill.get("owner")},{"username":1,"full_name":1})
         skill["owner_profile"]={"username":owner.get("username","Unknown member"),"full_name":owner.get("full_name","")} if owner else None
-    member_requests=list(d.membership_requests.find({"status":"Pending"},{"password_hash":0}).sort("created_at",-1).limit(100))
-    for member_request in member_requests: oidstr(member_request)
     recent_completed=list(d.exchange_requests.find({"status":"Completed"}).sort("updated_at",-1).limit(25))
     for exchange in recent_completed:
         oidstr(exchange)
@@ -467,7 +445,7 @@ def _admin_workspace_context(request,user_form=None):
         receiver=d.users.find_one({"_id":exchange.get("receiver")},{"username":1,"full_name":1})
         exchange["sender_profile"]={"name":(sender.get("full_name") or sender.get("username")) if sender else "Former member"}
         exchange["receiver_profile"]={"name":(receiver.get("full_name") or receiver.get("username")) if receiver else "Former member"}
-    return {"user":safe_profile(current(request)),"users":users,"search":search,"user_count":d.users.count_documents({}),"skill_count":d.skills.count_documents({}),"request_count":d.exchange_requests.count_documents({}),"pending":d.exchange_requests.count_documents({"status":"Pending"}),"completed":d.exchange_requests.count_documents({"status":"Completed"}),"skills":skills,"skill_search":skill_search,"requests":recent_completed,"user_form":user_form or RegistrationForm(),"member_requests":member_requests,"pending_member_count":d.membership_requests.count_documents({"status":"Pending"})}
+    return {"user":safe_profile(current(request)),"users":users,"search":search,"user_count":d.users.count_documents({}),"skill_count":d.skills.count_documents({}),"request_count":d.exchange_requests.count_documents({}),"pending":d.exchange_requests.count_documents({"status":"Pending"}),"completed":d.exchange_requests.count_documents({"status":"Completed"}),"skills":skills,"skill_search":skill_search,"requests":recent_completed,"user_form":user_form or RegistrationForm()}
 
 @admin_required
 def admin_add_user(request):
@@ -528,30 +506,4 @@ def admin_skill_action(request,skill_id,action):
     result=db().skills.delete_one({"_id":oid(skill_id)})
     if not result.deleted_count: raise Http404
     messages.success(request,"Skill listing removed.")
-    return redirect("admin_dashboard")
-
-@admin_required
-def admin_membership_request_action(request,request_id,action):
-    if request.method!="POST": return HttpResponseForbidden("POST required")
-    if action not in ("approve","reject"): raise Http404
-    d=db(); request_doc=d.membership_requests.find_one({"_id":oid(request_id),"status":"Pending"})
-    if not request_doc: raise Http404("Membership request not found")
-    now=datetime.now(timezone.utc); admin=current(request)
-    if action=="reject":
-        d.membership_requests.update_one({"_id":request_doc["_id"],"status":"Pending"},{"$set":{"status":"Rejected","processed_at":now,"processed_by":admin["_id"]},"$unset":{"password_hash":""}})
-        messages.success(request,"Membership request rejected.")
-        return redirect("admin_dashboard")
-    existing=d.users.find_one({"$or":[{"username_key":request_doc["username_key"]},{"email_key":request_doc["email_key"]}]},{"_id":1})
-    if existing:
-        messages.error(request,"This request conflicts with an existing account. Resolve the username or email before approving it.")
-        return redirect("admin_dashboard")
-    user_doc={"full_name":request_doc["full_name"],"username":request_doc["username"],"username_key":request_doc["username_key"],"email":request_doc["email"],"email_key":request_doc["email_key"],"password_hash":request_doc["password_hash"],"city":request_doc.get("city",""),"bio":"","photo":"","active":True,"is_admin":False,"created_at":now,"membership_request_id":request_doc["_id"]}
-    try:
-        ensure_indexes(); created=d.users.insert_one(user_doc)
-        d.membership_requests.update_one({"_id":request_doc["_id"],"status":"Pending"},{"$set":{"status":"Approved","processed_at":now,"processed_by":admin["_id"],"user_id":created.inserted_id},"$unset":{"password_hash":""}})
-        messages.success(request,"Membership request approved. The new member can now sign in with the password they chose.")
-    except DuplicateKeyError:
-        messages.error(request,"This request conflicts with an existing account and could not be approved.")
-    except PyMongoError:
-        messages.error(request,"MongoDB is unavailable. The request could not be approved.")
     return redirect("admin_dashboard")
